@@ -4,11 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 
 const navLinks = [
-  { name: 'ГЛАВНАЯ', href: '#hero' },
-  { name: 'ПРЕЗЕНТАЦИИ', href: '#presentations' },
-  { name: 'ВЕБ', href: '#web' },
-  { name: 'НАВЫКИ', href: '#навыки' },
-  { name: 'ОПЫТ', href: '#timeline' },
+  { name: 'Кейсы',     href: '#presentations' },
+  { name: 'Веб',       href: '#web' },
+  { name: 'Навыки',    href: '#навыки' },
+  { name: 'Опыт',      href: '#опыт' },
 ];
 
 export default function Header() {
@@ -17,213 +16,248 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <>
       <motion.header
-        initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: '60px',
-        background: scrolled ? 'rgba(10, 10, 10, 0.85)' : 'rgba(10, 10, 10, 0.1)',
-        transition: 'background 0.3s ease',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        borderBottom: '2px solid var(--border)',
-        zIndex: 8900, // Below ScrollProgress, above sections
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 var(--section-pad-x)',
-        justifyContent: 'space-between',
-      }}
-    >
-      {/* LOGO */}
-      <a
-        href="#hero"
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         style={{
-          fontFamily: 'var(--font-mono)',
-          fontWeight: 800,
-          fontSize: 'clamp(0.85rem, 2vw, 1rem)',
-          letterSpacing: '0.05em',
-          textDecoration: 'none',
-          color: 'var(--fg)',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '60px',
+          background: scrolled ? 'var(--header-bg-scrolled)' : 'var(--header-bg)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderBottom: `1px solid ${scrolled ? 'var(--border)' : 'transparent'}`,
+          zIndex: 8900,
           display: 'flex',
-          gap: '0.5rem',
           alignItems: 'center',
+          padding: '0 var(--section-pad-x)',
+          justifyContent: 'space-between',
+          gap: '1.5rem',
         }}
       >
-        <span>ИЛЬЯ ХАЙМИН</span>
-        <span style={{ color: 'var(--accent-lime)' }}>//</span>
-        <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>ASPHXDEL</span>
-      </a>
-
-      {/* DESKTOP LINKS */}
-      <nav
-        className="header-nav"
-        style={{
-          display: 'flex',
-          gap: '2rem',
-          alignItems: 'center',
-        }}
-      >
-        {navLinks.map((link) => (
-          <a
-            key={link.name}
-            href={link.href}
-            onMouseEnter={() => setHoveredLink(link.name)}
-            onMouseLeave={() => setHoveredLink(null)}
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.75rem',
-              fontWeight: 800,
-              textDecoration: 'none',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              color:
-                hoveredLink === link.name ? 'var(--accent-cyan)' : 'var(--fg)',
-              transition: 'color 0.2s ease',
-            }}
-          >
-            {link.name}
-          </a>
-        ))}
-      </nav>
-      {/* MOBILE MENU TOGGLE */}
-      <button
-        className="header-mobile-toggle"
-        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '0.75rem',
-          fontWeight: 800,
-          background: 'none',
-          border: '1px solid var(--border)',
-          color: isMobileMenuOpen ? 'var(--accent-cyan)' : 'var(--fg)',
-          padding: '0.3rem 0.8rem',
-          cursor: 'pointer',
-          letterSpacing: '0.1em',
-          transition: 'all 0.3s ease',
-          display: 'none', // handled by media query
-        }}
-      >
-        {isMobileMenuOpen ? '[ CLOSE ]' : '[ MENU ]'}
-      </button>
-
-      {/* CSS FOR RESPONSIVE VISIBILITY */}
-      <style>{`
-        @media (max-width: 768px) {
-          .header-nav { display: none !important; }
-          .header-mobile-toggle { display: block !important; }
-        }
-      `}</style>
-    </motion.header>
-
-    {/* FULL-SCREEN MOBILE OVERLAY */}
-    <AnimatePresence>
-      {isMobileMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: '-100%' }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: '-100%' }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        {/* LOGO */}
+        <a
+          href="#hero"
           style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 8800, // Below header
-            background: 'var(--bg)',
+            fontFamily: 'var(--font-mono)',
+            fontWeight: 700,
+            fontSize: 'clamp(0.78rem, 1.5vw, 0.9rem)',
+            letterSpacing: '0.04em',
+            textDecoration: 'none',
+            color: 'var(--fg)',
             display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
+            gap: '0.4rem',
             alignItems: 'center',
-            gap: '2.5rem',
-            padding: '2rem',
-            paddingTop: '120px', // Clear the fixed header + breathing room
-            overflowY: 'auto',
+            flexShrink: 0,
           }}
         >
-          {navLinks.map((link, i) => (
-            <motion.a
+          <span>ИЛЬЯ ХАЙМИН</span>
+          <span style={{ color: 'var(--border)', fontWeight: 400 }}>/</span>
+          <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>ДИЗАЙНЕР</span>
+        </a>
+
+        {/* DESKTOP NAV */}
+        <nav
+          className="header-nav"
+          style={{
+            display: 'flex',
+            gap: '2rem',
+            alignItems: 'center',
+            flex: 1,
+            justifyContent: 'center',
+          }}
+        >
+          {navLinks.map((link) => (
+            <a
               key={link.name}
               href={link.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -40 }}
-              transition={{ delay: 0.1 + i * 0.1, duration: 0.5, ease: 'easeOut' }}
+              onMouseEnter={() => setHoveredLink(link.name)}
+              onMouseLeave={() => setHoveredLink(null)}
               style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(2.5rem, 8vw, 4rem)',
-                fontWeight: 900,
-                textTransform: 'uppercase',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                fontWeight: 600,
                 textDecoration: 'none',
-                color: 'var(--fg)',
-                letterSpacing: '-0.02em',
-                lineHeight: 1,
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                color: hoveredLink === link.name ? 'var(--fg)' : 'var(--fg-muted)',
+                transition: 'color 0.15s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent-cyan)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--fg)')}
             >
               {link.name}
-            </motion.a>
+            </a>
           ))}
+        </nav>
 
-          {/* CONTACTS BLOCK */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.5 }}
+        {/* RIGHT: Контакты CTA — скролл к секции контактов */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+          <a
+            href="#contact"
+            className="header-cta hide-on-mobile"
             style={{
-              display: 'flex',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              marginTop: 'auto', // Pushes to the bottom
-              marginBottom: '2rem',
-              padding: '0 1rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              textDecoration: 'none',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              color: 'var(--fg)',
+              border: '1px solid var(--border)',
+              padding: '0.4rem 0.9rem',
+              transition: 'all 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.borderColor = 'var(--fg)';
+              (e.currentTarget as HTMLElement).style.background = 'var(--fg)';
+              (e.currentTarget as HTMLElement).style.color = 'var(--bg)';
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)';
+              (e.currentTarget as HTMLElement).style.background = 'transparent';
+              (e.currentTarget as HTMLElement).style.color = 'var(--fg)';
             }}
           >
-            {[
-              { label: 'TG', url: 'https://t.me/asphxdel' },
-              { label: 'MAX', url: 'https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8' },
-              { label: 'MAIL', url: 'mailto:i@asphxdel.ru' },
-              { label: 'PHONE', url: 'tel:+79772662007' }
-            ].map((contact, idx) => (
-              <a
-                key={contact.label}
-                href={contact.url}
-                target="_blank"
-                rel="noopener noreferrer"
+            Контакты ↓
+          </a>
+
+          {/* MOBILE BURGER */}
+          <button
+            className="header-mobile-toggle"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              background: 'none',
+              border: '1px solid var(--border)',
+              color: 'var(--fg)',
+              padding: '0.3rem 0.75rem',
+              cursor: 'pointer',
+              letterSpacing: '0.08em',
+              display: 'none',
+            }}
+          >
+            {isMobileMenuOpen ? '✕' : '≡'}
+          </button>
+        </div>
+
+        <style>{`
+          @media (max-width: 768px) {
+            .header-nav, .header-cta { display: none !important; }
+            .header-mobile-toggle { display: block !important; }
+          }
+        `}</style>
+      </motion.header>
+
+      {/* MOBILE OVERLAY */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: '-100%' }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: '-100%' }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 8800,
+              background: 'var(--bg)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'flex-start',
+              gap: '0.5rem',
+              padding: 'var(--section-pad-x)',
+              paddingTop: '100px',
+              overflowY: 'auto',
+            }}
+          >
+            {navLinks.map((link, i) => (
+              <motion.a
+                key={link.name}
+                href={link.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ delay: 0.05 + i * 0.07, duration: 0.4, ease: 'easeOut' }}
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.9rem',
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: 'clamp(2.5rem, 10vw, 4rem)',
                   fontWeight: 800,
-                  color: 'var(--fg)',
                   textDecoration: 'none',
-                  borderBottom: '1px solid var(--accent-cyan)',
-                  paddingBottom: '0.2rem',
-                  transition: 'color 0.2s',
+                  color: 'var(--fg)',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.1,
+                  borderBottom: '1px solid transparent',
+                  transition: 'color 0.15s',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent-cyan)')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--fg-muted)')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--fg)')}
               >
-                [{contact.label}]
-              </a>
+                {link.name}
+              </motion.a>
             ))}
+
+            {/* Contacts */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.4 }}
+              style={{
+                display: 'flex',
+                gap: '0.75rem',
+                flexWrap: 'wrap',
+                marginTop: '2.5rem',
+                borderTop: '1px solid var(--border)',
+                paddingTop: '2rem',
+                width: '100%',
+              }}
+            >
+              {[
+                { label: 'Telegram',  url: 'https://t.me/asphxdel' },
+                { label: 'Mail',      url: 'mailto:i@asphxdel.ru' },
+                { label: 'Телефон',   url: 'tel:+79772662007' },
+              ].map((c) => (
+                <a
+                  key={c.label}
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    color: 'var(--fg-muted)',
+                    textDecoration: 'none',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    transition: 'color 0.15s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--fg)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--fg-muted)')}
+                >
+                  {c.label} →
+                </a>
+              ))}
+            </motion.div>
           </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
     </>
   );
 }

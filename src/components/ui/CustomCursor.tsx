@@ -1,71 +1,60 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 
 export default function CustomCursor() {
-  const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
-  const [isHovering, setIsHovering] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(true); // Default to prevent SRR flicker
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const isHovering = useRef(false);
 
   useEffect(() => {
-    if (window.matchMedia('(pointer: fine)').matches) {
-      setIsTouchDevice(false);
-      document.body.classList.add('hide-cursor');
-    }
+    if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    const updateMousePosition = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-      
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName.toLowerCase() === 'a' ||
-        target.tagName.toLowerCase() === 'button' ||
-        target.closest('a') ||
-        target.closest('button') ||
-        target.classList.contains('brutal-card')
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
+    document.body.classList.add('hide-cursor');
+    const el = cursorRef.current;
+    if (!el) return;
+
+    el.style.display = 'block';
+
+    const onMove = (e: MouseEvent) => {
+      const hovering =
+        (e.target as HTMLElement).closest('a, button, .brutal-card') !== null;
+
+      if (hovering !== isHovering.current) {
+        isHovering.current = hovering;
+        const size = hovering ? '48px' : '16px';
+        el.style.width = size;
+        el.style.height = size;
       }
+
+      const half = hovering ? 24 : 8;
+      el.style.transform = `translate(${e.clientX - half}px, ${e.clientY - half}px)`;
     };
 
-    if (!isTouchDevice) {
-      window.addEventListener('mousemove', updateMousePosition);
-    }
-    
-    // Cleanup the event listener and the class when component unmounts
+    window.addEventListener('mousemove', onMove, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', updateMousePosition);
+      window.removeEventListener('mousemove', onMove);
       document.body.classList.remove('hide-cursor');
     };
-  }, [isTouchDevice]);
-
-  if (isTouchDevice) return null;
+  }, []);
 
   return (
-    <>
-      {/* Outer dot expanding on hover */}
-      <motion.div
-        animate={{
-          x: mousePosition.x - (isHovering ? 24 : 8),
-          y: mousePosition.y - (isHovering ? 24 : 8),
-        }}
-        transition={{ type: 'spring', stiffness: 500, damping: 28, mass: 0.5 }}
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: isHovering ? '48px' : '16px',
-          height: isHovering ? '48px' : '16px',
-          backgroundColor: 'var(--fg)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 10000,
-          mixBlendMode: 'difference',
-        }}
-      />
-    </>
+    <div
+      ref={cursorRef}
+      style={{
+        display: 'none',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '16px',
+        height: '16px',
+        backgroundColor: 'var(--fg)',
+        borderRadius: '50%',
+        pointerEvents: 'none',
+        zIndex: 10000,
+        mixBlendMode: 'difference',
+        willChange: 'transform',
+        transition: 'width 0.15s ease, height 0.15s ease',
+      }}
+    />
   );
 }

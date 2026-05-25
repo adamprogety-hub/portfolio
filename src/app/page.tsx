@@ -21,7 +21,7 @@ export default function Home() {
 
       {/* ─── CTA: After presentations ─── */}
       <CTABanner
-        text="Презентация, после которой конкуренты нервничают"
+        text="Презентация полного цикла — от брифа и структуры до финальной сборки"
         buttonText="Обсудить"
         href="https://t.me/asphxdel"
         accent="var(--accent-lime)"
@@ -31,8 +31,8 @@ export default function Home() {
 
       {/* ─── CTA: After web section ─── */}
       <CTABanner
-        text="Сайт под ключ — от дизайна до хостинга. Без посредников"
-        buttonText="Заказать"
+        text="Корпоративный сайт или лендинг — от структуры и UX до финальной вёрстки в Figma"
+        buttonText="Обсудить"
         href="https://t.me/asphxdel"
         accent="var(--accent-cyan)"
       />

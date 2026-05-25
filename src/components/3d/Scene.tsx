@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls } from '@react-three/drei';
+import { Environment } from '@react-three/drei';
 import { Suspense } from 'react';
 import RubiksCube from './RubiksCube';
 
@@ -14,8 +14,9 @@ export default function Scene() {
         height: '100%',
         background: 'transparent',
       }}
-      gl={{ alpha: true, antialias: true }}
-      dpr={[1, 2]}
+      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+      dpr={[1, 1.5]}
+      performance={{ min: 0.5 }}
     >
       <Suspense fallback={null}>
         {/* Ambient fill */}

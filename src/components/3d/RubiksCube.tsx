@@ -21,6 +21,9 @@ function MiniCube({
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const localPos = useMemo(() => new THREE.Vector3(...position), [position]);
+  // Reuse these vectors every frame instead of allocating new ones
+  const _scaleVec = useMemo(() => new THREE.Vector3(1, 1, 1), []);
+  const _targetPos = useMemo(() => new THREE.Vector3(...position), [position]);
 
   const hue = useMemo(() => {
     const dist = Math.sqrt(
@@ -39,33 +42,26 @@ function MiniCube({
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
-    
-    // Calculate distance from this cube's center to the raycasted hover point
+
     let dist = 999;
     if (hoveredPosRef.current) {
       dist = localPos.distanceTo(hoveredPosRef.current);
     }
-    
-    // Wave function: [0.5, 2.5] dist -> [1.0, 0.0] intensity
+
     const maxDist = 2.8;
     let waveIntensity = 0;
     if (dist < maxDist) {
       waveIntensity = Math.max(0, 1.0 - ((dist - 0.5) / 2.3));
-      // Smooth out the falloff
       waveIntensity = THREE.MathUtils.smoothstep(waveIntensity, 0, 1);
     }
 
-    // Apply scaling (presses in up to 30% for nearest)
     const targetScale = 1.0 - (waveIntensity * 0.35);
-    meshRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), delta * 12);
-    
-    // Apply position translation (sucks into the center up to 30% of its distance)
-    const targetPos = new THREE.Vector3(
-      position[0] * (1.0 - waveIntensity * 0.3),
-      position[1] * (1.0 - waveIntensity * 0.3),
-      position[2] * (1.0 - waveIntensity * 0.3)
-    );
-    meshRef.current.position.lerp(targetPos, delta * 14);
+    _scaleVec.set(targetScale, targetScale, targetScale);
+    meshRef.current.scale.lerp(_scaleVec, delta * 12);
+
+    const f = 1.0 - waveIntensity * 0.3;
+    _targetPos.set(position[0] * f, position[1] * f, position[2] * f);
+    meshRef.current.position.lerp(_targetPos, delta * 14);
   });
 
   return (

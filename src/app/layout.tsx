@@ -1,18 +1,6 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, JetBrains_Mono } from 'next/font/google';
+import { Syne, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  weight: ['400', '500', '600', '700'],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-jetbrains-mono',
-  weight: ['400', '500', '600', '700'],
-});
 
 import CookieBanner from '@/components/ui/CookieBanner';
 import ScrollProgress from '@/components/ui/ScrollProgress';
@@ -20,10 +8,47 @@ import Header from '@/components/ui/Header';
 import CustomCursor from '@/components/ui/CustomCursor';
 import Preloader from '@/components/ui/Preloader';
 
+/* ─── ШРИФТЫ ──────────────────────────────────────────
+   Heading: PP Neue Machina (self-hosted, /public/fonts/)
+            → fallback: Syne (Google Fonts, загружается ниже)
+   Body:    Inter (Google Fonts)
+   Mono:    JetBrains Mono (Google Fonts)
+   ────────────────────────────────────────────────────── */
+
+// Display / headings — ближайший бесплатный аналог PP Neue Machina
+const syne = Syne({
+  subsets: ['latin'],
+  variable: '--font-syne',
+  weight: ['400', '600', '700', '800'],
+  display: 'swap',
+});
+
+// Body text
+const inter = Inter({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+// Labels / code / mono акценты
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-jetbrains-mono',
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+});
+
+/* ─── МЕТА ─────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: 'Илья Хаймин — Сайты и презентации для бизнеса',
+  title: 'Илья Хаймин — Коммуникационный дизайнер и дизайнер презентаций',
   description:
-    'Делаю малый бизнес неотличимым от крупного. Сайты под ключ с 3D и WebGL, презентации для B2B, AI-дизайн. Москва.',
+    'Коммуникационный дизайнер с инженерным бэкграундом. B2B-коммуникация, презентации для топ-менеджмента, инвестиционная упаковка, фирстиль клиента. Москва.',
+  openGraph: {
+    title: 'Илья Хаймин — Коммуникационный дизайнер',
+    description: 'B2B-коммуникация на стыке инженерного мышления и визуального языка.',
+    locale: 'ru_RU',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
@@ -34,7 +59,7 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body
-        className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} noise-overlay`}
+        className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable} noise-overlay`}
         style={{ fontFamily: 'var(--font-body)' }}
       >
         <Preloader />
