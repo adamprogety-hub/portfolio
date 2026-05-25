@@ -210,9 +210,9 @@ export function MegaCTA() {
             }}
             className="mega-cta-headline"
           >
-            ДАВАЙТЕ
+            Давайте
             <br />
-            РАБОТАТЬ
+            работать
             <br />
             <span
               style={{
@@ -225,7 +225,7 @@ export function MegaCTA() {
                 marginTop: '0.1rem',
               }}
             >
-              ВМЕСТЕ
+              вместе
             </span>
           </motion.h2>
 

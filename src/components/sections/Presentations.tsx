@@ -8,7 +8,7 @@ import Lightbox from '../ui/Lightbox';
 const projects = [
   {
     id: 'mzta',
-    title: 'МЗТА: ЭКОСИСТЕМА АСУ ТП',
+    title: 'МЗТА: экосистема АСУ ТП',
     description:
       'Генеративный дизайн экосистемы автоматизации. Управление визуальной стратегией бренда со 100-летней&nbsp;историей.',
     tools: ['Figma', 'Kandinsky', 'PowerPoint'],
@@ -17,7 +17,7 @@ const projects = [
   },
   {
     id: 'rtk',
-    title: 'РТК АВТОМАТИКА: B2B ПИТЧИ',
+    title: 'РТК Автоматика: B2B-питчи',
     description:
       'Упаковка сложного технического контента. Создание базы 20+ адаптируемых слайдов и единого визуального стиля.',
     tools: ['Figma', 'PowerPoint', 'Illustrator'],
@@ -26,7 +26,7 @@ const projects = [
   },
   {
     id: 'invest',
-    title: 'ИНВЕСТ-ПРЕЗЕНТАЦИИ',
+    title: 'Инвест-презентации',
     description:
       'Финансовые питч-деки для привлечения раундов. Структурирование данных и нарратива.',
     tools: ['PowerPoint', 'Figma', 'Midjourney'],
@@ -35,7 +35,7 @@ const projects = [
   },
   {
     id: 'courses',
-    title: 'КУРСЫ ПЛК И SCADA',
+    title: 'Курсы ПЛК и SCADA',
     description:
       'Методология и визуальные материалы для офлайн-курсов по промышленной автоматизации.',
     tools: ['Figma', 'Kandinsky', 'Illustrator'],

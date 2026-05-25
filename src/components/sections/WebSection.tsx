@@ -9,7 +9,7 @@ import Lightbox from '../ui/Lightbox';
 const webProjects = [
   {
     id: 'web3d-portfolio',
-    title: 'ПОРТФОЛИО: BRUTALIST EDITION',
+    title: 'Портфолио: Brutalist Edition',
     subtitle: 'WebGL & Framer Motion',
     scope: 'Дизайн / Код / 3D / Хостинг',
     description:
@@ -22,7 +22,7 @@ const webProjects = [
   },
   {
     id: 'gos-lend',
-    title: 'ЗЕЛЁНЫЙ КОНТУР',
+    title: 'Зелёный контур',
     subtitle: 'Лендинг дезинсекции & арбористики',
     scope: 'Дизайн / Код / Логотип / Копирайтинг / Домен / Хостинг',
     description:
@@ -35,7 +35,7 @@ const webProjects = [
   },
   {
     id: 'asp-cleaning',
-    title: 'АУРАЧИСТОТЫ.РФ',
+    title: 'Аурачистоты.рф',
     subtitle: 'Экстренный клининг 24/7',
     scope: 'Дизайн / Код / Логотип / Копирайтинг / Домен / Хостинг',
     description:
@@ -48,7 +48,7 @@ const webProjects = [
   },
   {
     id: 'komega-lab',
-    title: 'КОМЕГА — 3D ЛАБОРАТОРИЯ',
+    title: 'Комега — 3D-лаборатория',
     subtitle: 'Интерактивный 3D-конфигуратор ПЛК',
     scope: 'Дизайн / Код / 3D / Анимация / Хостинг',
     description:
