@@ -30,13 +30,6 @@ export default function Home() {
         <span className="text-label">
           © 2026 Илья Хаймин — все права защищены
         </span>
-        <span
-          className="text-label"
-          style={{ color: 'var(--accent-lime)' }}
-        >
-          [ Brutalist edition ]
-        </span>
-
         <style jsx>{`
           .site-footer {
             padding: 3rem var(--section-pad-x);

@@ -569,6 +569,18 @@ body {
   line-height: 1.2;
 }
 
+.web-slider-platform-note {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
 .web-slider-description {
   flex: 1;
   color: var(--fg-muted);

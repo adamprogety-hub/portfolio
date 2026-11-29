@@ -46,6 +46,7 @@ const webProjects = [
     displayUrl: 'komega.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/komega/${i + 1}.jpg`),
     isPlaceholder: false,
+    desktopOnly: true,
   },
   {
     id: 'case-04',
@@ -82,6 +83,7 @@ const webProjects = [
     displayUrl: 'ocf-hub-1.vercel.app',
     images: Array.from({length: 3}, (_, i) => `/images/web/case-06/${i + 1}.png`),
     isPlaceholder: false,
+    desktopOnly: true,
   },
 ].sort((a, b) => webProjectOrder.indexOf(a.id) - webProjectOrder.indexOf(b.id));
 
@@ -280,6 +282,12 @@ export default function WebSection() {
               </div>
 
               <h3 className="web-slider-title">{project.title}</h3>
+
+              {project.desktopOnly && (
+                <div className="web-slider-platform-note">
+                  Версия только для десктопа
+                </div>
+              )}
 
               <p className="web-slider-description">{project.description}</p>
 
