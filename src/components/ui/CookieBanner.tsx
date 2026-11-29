@@ -47,7 +47,7 @@ export default function CookieBanner() {
           {/* Decorative Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
              <span className="text-label" style={{ color: 'var(--accent-lime)' }}>
-               [ DATAPOLICY // COOKIES ]
+               [ Политика данных // Cookie ]
              </span>
              {/* Small visual decoration */}
              <div style={{ display: 'flex', gap: '4px' }}>
@@ -78,7 +78,7 @@ export default function CookieBanner() {
               justifyContent: 'center',
             }}
           >
-            ПРИНЯТЬ
+            Принять
           </button>
 
           <style jsx>{`

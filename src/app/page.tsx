@@ -5,7 +5,7 @@ import Presentations from '@/components/sections/Presentations';
 import WebSection from '@/components/sections/WebSection';
 import Skills from '@/components/sections/Skills';
 import Timeline from '@/components/sections/Timeline';
-import { CTABanner, MegaCTA } from '@/components/sections/CTA';
+import { MegaCTA } from '@/components/sections/CTA';
 
 export default function Home() {
   return (
@@ -18,25 +18,7 @@ export default function Home() {
     >
       <Hero />
       <Presentations />
-
-      {/* ─── CTA: After presentations ─── */}
-      <CTABanner
-        text="Презентация полного цикла — от брифа и структуры до финальной сборки"
-        buttonText="Обсудить"
-        href="https://t.me/asphxdel"
-        accent="var(--accent-lime)"
-      />
-
       <WebSection />
-
-      {/* ─── CTA: After web section ─── */}
-      <CTABanner
-        text="Корпоративный сайт или лендинг — от структуры и UX до финальной вёрстки в Figma"
-        buttonText="Обсудить"
-        href="https://t.me/asphxdel"
-        accent="var(--accent-cyan)"
-      />
-
       <Skills />
       <Timeline />
 
@@ -46,13 +28,13 @@ export default function Home() {
       {/* ─── FOOTER ─── */}
       <footer className="site-footer">
         <span className="text-label">
-          © 2026 ИЛЬЯ ХАЙМИН — ВСЕ ПРАВА ЗАЩИЩЕНЫ
+          © 2026 Илья Хаймин — все права защищены
         </span>
         <span
           className="text-label"
           style={{ color: 'var(--accent-lime)' }}
         >
-          [ BRUTALIST_EDITION ]
+          [ Brutalist edition ]
         </span>
 
         <style jsx>{`

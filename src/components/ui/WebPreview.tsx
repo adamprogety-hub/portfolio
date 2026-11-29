@@ -145,7 +145,7 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
         ) : (
           <>
             <span className="text-label" style={{ color: accent, zIndex: 1, backgroundColor: '#111', padding: '0.25rem 0.5rem', border: `1px solid ${accent}40` }}>
-              [ WEB_PREVIEW ]
+              [ Превью сайта ]
             </span>
             <span style={{ fontSize: '5rem', fontWeight: 900, color: 'var(--bg)', WebkitTextStroke: `2px ${accent}`, position: 'absolute', right: '-5%', bottom: '-15%' }}>01</span>
           </>
@@ -171,7 +171,7 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
           letterSpacing: '0.05em'
         }}
       >
-        {images?.length || 0} SCREENS
+        {images?.length || 0} экранов
       </motion.div>
     </div>
   );

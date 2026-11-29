@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowDown, ArrowRight, List, X } from '@phosphor-icons/react';
 import { useState, useEffect } from 'react';
 
 const navLinks = [
@@ -61,9 +62,9 @@ export default function Header() {
             flexShrink: 0,
           }}
         >
-          <span>ИЛЬЯ ХАЙМИН</span>
+          <span>Портфолио</span>
           <span style={{ color: 'var(--border)', fontWeight: 400 }}>/</span>
-          <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>ДИЗАЙНЕР</span>
+          <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>Дизайнер</span>
         </a>
 
         {/* DESKTOP NAV */}
@@ -88,7 +89,6 @@ export default function Header() {
                 fontSize: '0.72rem',
                 fontWeight: 600,
                 textDecoration: 'none',
-                textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 color: hoveredLink === link.name ? 'var(--fg)' : 'var(--fg-muted)',
                 transition: 'color 0.15s ease',
@@ -112,7 +112,6 @@ export default function Header() {
               fontSize: '0.72rem',
               fontWeight: 700,
               textDecoration: 'none',
-              textTransform: 'uppercase',
               letterSpacing: '0.08em',
               color: 'var(--fg)',
               border: '1px solid var(--border)',
@@ -130,7 +129,8 @@ export default function Header() {
               (e.currentTarget as HTMLElement).style.color = 'var(--fg)';
             }}
           >
-            Контакты ↓
+            Контакты
+            <ArrowDown size={14} weight="light" aria-hidden="true" />
           </a>
 
           {/* MOBILE BURGER */}
@@ -151,7 +151,11 @@ export default function Header() {
               display: 'none',
             }}
           >
-            {isMobileMenuOpen ? '✕' : '≡'}
+            {isMobileMenuOpen ? (
+              <X size={20} weight="light" aria-hidden="true" />
+            ) : (
+              <List size={20} weight="light" aria-hidden="true" />
+            )}
           </button>
         </div>
 
@@ -239,19 +243,22 @@ export default function Header() {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.8rem',
                     fontWeight: 600,
                     color: 'var(--fg-muted)',
                     textDecoration: 'none',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.08em',
                     transition: 'color 0.15s',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--fg)')}
                   onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--fg-muted)')}
                 >
-                  {c.label} →
+                  {c.label}
+                  <ArrowRight size={16} weight="light" aria-hidden="true" />
                 </a>
               ))}
             </motion.div>

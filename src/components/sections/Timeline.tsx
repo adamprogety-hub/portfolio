@@ -171,7 +171,6 @@ export default function Timeline() {
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.7rem',
                       letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
                       display: 'flex',
                       flexWrap: 'wrap',
                       columnGap: '0.5rem',
@@ -183,7 +182,7 @@ export default function Timeline() {
                       <span key={tag} style={{ display: 'inline-flex', alignItems: 'center' }}>
                         <span style={{ color: 'var(--fg)' }}>{tag}</span>
                         {i < item.tags.length - 1 && (
-                          <span style={{ color: item.accent, margin: '0 0 0 0.5rem' }}>//</span>
+                          <span style={{ color: item.accent, margin: '0 0 0 0.5rem' }}>{'//'}</span>
                         )}
                       </span>
                     ))}

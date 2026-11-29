@@ -145,7 +145,6 @@ body {
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.03em;
-  text-transform: uppercase;
 }
 
 .text-section-title {
@@ -161,7 +160,6 @@ body {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.15em;
-  text-transform: uppercase;
   color: var(--fg-muted);
 }
 
@@ -189,7 +187,6 @@ body {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--fg);
   background: transparent;
@@ -231,7 +228,6 @@ body {
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--fg-muted);
   border: 1px solid var(--border);
   white-space: nowrap;
@@ -322,94 +318,6 @@ body {
 }
 
 /* ═══════════════════════════════════════════
-   CTA BANNER
-   ═══════════════════════════════════════════ */
-.cta-banner {
-  display: block;
-  text-decoration: none;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-  transition: all 0.2s ease !important;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, var(--cta-accent, var(--accent-lime)), transparent);
-  opacity: 0;
-  transition: opacity 0.3s !important;
-}
-
-.cta-banner:hover::before { opacity: 0.06; }
-.cta-banner:hover { border-color: var(--cta-accent, var(--accent-lime)); }
-
-.cta-banner-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 1.8rem var(--section-pad-x);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2rem;
-  position: relative;
-  z-index: 1;
-}
-
-.cta-banner-left {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.cta-pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 0;
-  animation: pulse-brutal 2s ease-in-out infinite;
-  flex-shrink: 0;
-}
-
-@keyframes pulse-brutal {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.4; }
-}
-
-.cta-banner-text {
-  font-family: var(--font-body);
-  font-size: clamp(0.9rem, 2vw, 1.15rem);
-  font-weight: 600;
-  color: var(--fg);
-}
-
-.cta-banner-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--cta-accent, var(--accent-lime));
-  padding: 0.6rem 1.2rem;
-  border: 1.5px solid var(--cta-accent, var(--accent-lime));
-  transition: all 0.15s !important;
-  white-space: nowrap;
-}
-
-.cta-banner:hover .cta-banner-btn {
-  background: var(--cta-accent, var(--accent-lime));
-  color: #000;
-  box-shadow: 2px 2px 0 var(--border-harsh);
-  transform: translate(-1px, -1px);
-}
-
-/* ═══════════════════════════════════════════
    MEGA CTA
    ═══════════════════════════════════════════ */
 .mega-cta {
@@ -470,7 +378,6 @@ body {
   font-weight: 900;
   line-height: 0.85;
   letter-spacing: -0.04em;
-  text-transform: uppercase;
   margin-bottom: 2rem;
   color: var(--fg);
 }
@@ -484,7 +391,7 @@ body {
 }
 
 .mega-cta-accent::after {
-  content: 'ВМЕСТЕ';
+  content: 'вместе';
   position: absolute;
   left: 2px;
   top: 2px;
@@ -531,7 +438,6 @@ body {
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-weight: 800;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--bg);
 }
@@ -637,7 +543,6 @@ body {
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -679,7 +584,6 @@ body {
   font-size: 0.62rem;
   letter-spacing: 0.07em;
   line-height: 1.45;
-  text-transform: uppercase;
 }
 
 .web-slider-link {
@@ -722,7 +626,6 @@ body {
   font-family: var(--font-mono);
   font-size: clamp(0.72rem, 1.2vw, 0.9rem);
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   text-decoration: none;
   color: var(--fg);
@@ -764,7 +667,6 @@ body {
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.15em;
-  text-transform: uppercase;
   color: var(--fg-muted);
 }
 
@@ -821,7 +723,6 @@ body {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   text-decoration: none;
   line-height: 1;
@@ -990,7 +891,6 @@ body {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .presentation-card-meta {
@@ -1084,12 +984,6 @@ body {
 
 @media (max-width: 768px) {
   .text-massive { font-size: clamp(2rem, 10vw, 3.5rem); }
-
-  .cta-banner-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
 
   .mega-cta-stats { flex-direction: column; }
 

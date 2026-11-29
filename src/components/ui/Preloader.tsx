@@ -4,12 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
 const terminalLines = [
-  'INIT KINEMATIC_ENGINE... [OK]',
-  'FETCHING ROOT_ASSETS... [OK]',
-  'MOUNTING R3F_ENVIRONMENT... [STANDBY]',
-  'ALLOCATING WEBGL_BUFFERS... [OK]',
-  'INJECTING BRUTALIST_UI... [READY]',
-  'STARTING SYSTEM...',
+  'Инициализация kinematic_engine… [Готово]',
+  'Загрузка root_assets… [Готово]',
+  'Подключение R3F_environment… [Ожидание]',
+  'Подготовка WebGL_buffers… [Готово]',
+  'Загрузка brutalist_ui… [Готово]',
+  'Запуск системы…',
 ];
 
 export default function Preloader() {

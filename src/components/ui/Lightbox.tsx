@@ -1,7 +1,8 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { CaretLeft, CaretRight, X } from '@phosphor-icons/react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface LightboxProps {
   images: string[];
@@ -13,17 +14,25 @@ interface LightboxProps {
 export default function Lightbox({ images, title, isOpen, onClose }: LightboxProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Reset index when opened
-  useEffect(() => {
-    if (isOpen) setCurrentIndex(0);
-  }, [isOpen]);
+  const handleClose = useCallback(() => {
+    setCurrentIndex(0);
+    onClose();
+  }, [onClose]);
+
+  const handleNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  }, [images.length]);
+
+  const handlePrev = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
 
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
     
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
       if (e.key === 'ArrowRight') handleNext();
       if (e.key === 'ArrowLeft') handlePrev();
     };
@@ -36,15 +45,7 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'auto';
     };
-  }, [isOpen, currentIndex]);
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % images.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+  }, [handleClose, handleNext, handlePrev, isOpen]);
 
   return (
     <AnimatePresence>
@@ -105,16 +106,19 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
                 letterSpacing: '0.05em',
                 color: 'var(--accent-cyan)'
               }}>
-                {title.toUpperCase()}
+                {title}
               </h3>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--fg-muted)' }}>
-                [ HIGHLIGHTS ]
+                [ Избранное ]
               </span>
             </div>
             
             <button
-              onClick={onClose}
+              onClick={handleClose}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.8rem',
                 fontWeight: 800,
@@ -128,7 +132,8 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
               onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent-red)'}
               onMouseLeave={(e) => e.currentTarget.style.color = 'var(--fg)'}
             >
-              [ ESC ] CLOSE
+              [ Esc ] Закрыть
+              <X size={16} weight="light" aria-hidden="true" />
             </button>
           </div>
 
@@ -167,7 +172,7 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
               onMouseEnter={(e) => e.currentTarget.style.background = 'var(--accent-cyan)'}
               onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(10, 10, 10, 0.5)'}
             >
-              {'<'}
+              <CaretLeft size={22} weight="light" aria-hidden="true" />
             </button>
 
             <AnimatePresence mode="wait">
@@ -214,7 +219,7 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
               onMouseEnter={(e) => e.currentTarget.style.background = 'var(--accent-cyan)'}
               onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(10, 10, 10, 0.5)'}
             >
-              {'>'}
+              <CaretRight size={22} weight="light" aria-hidden="true" />
             </button>
           </div>
 
@@ -232,7 +237,7 @@ export default function Lightbox({ images, title, isOpen, onClose }: LightboxPro
               color: 'var(--fg)',
               letterSpacing: '0.1em',
             }}>
-              SELECTED SLIDES: <span style={{ color: 'var(--accent-cyan)' }}>{(currentIndex + 1).toString().padStart(2, '0')}</span> / {images.length.toString().padStart(2, '0')}
+              Выбранный слайд: <span style={{ color: 'var(--accent-cyan)' }}>{(currentIndex + 1).toString().padStart(2, '0')}</span> / {images.length.toString().padStart(2, '0')}
             </div>
           </div>
         </motion.div>

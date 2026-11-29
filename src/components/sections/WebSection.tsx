@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import WebPreview from '../ui/WebPreview';
@@ -195,7 +196,7 @@ export default function WebSection() {
                 disabled={activeIndex === 0}
                 aria-label="Предыдущий Web-кейс"
               >
-                ←
+                <ArrowLeft size={18} weight="light" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -204,7 +205,7 @@ export default function WebSection() {
                 disabled={activeIndex >= maxStartIndex}
                 aria-label="Следующий Web-кейс"
               >
-                →
+                <ArrowRight size={18} weight="light" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -245,7 +246,7 @@ export default function WebSection() {
               <div className="presentation-card-meta">
                 <span>Web {String(i + 1).padStart(2, '0')}</span>
                 <span style={{ color: project.accent }}>
-                  {project.isPlaceholder ? '[ В РАБОТЕ ]' : '[ ОТКРЫТЬ ]'}
+                  {project.isPlaceholder ? '[ В работе ]' : '[ Открыть ]'}
                 </span>
               </div>
 
@@ -305,13 +306,11 @@ export default function WebSection() {
                   className="brutal-btn web-slider-link"
                 >
                   Открыть сайт
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M7 17L17 7M17 7H7M17 7v10" />
-                  </svg>
+                  <ArrowUpRight size={16} weight="light" aria-hidden="true" />
                 </a>
               ) : (
                 <span className="presentation-placeholder-note web-slider-link">
-                  [ МАТЕРИАЛЫ ГОТОВЯТСЯ ]
+                  [ Материалы готовятся ]
                 </span>
               )}
             </motion.article>

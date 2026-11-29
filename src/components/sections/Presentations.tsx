@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import SlidePreview from '../ui/SlidePreview';
 import Lightbox from '../ui/Lightbox';
@@ -66,7 +67,7 @@ const projects: PresentationProject[] = [
   },
   {
     id: 'case-06',
-    title: 'NETRON: производитель кабеля',
+    title: 'Netron: производитель кабеля',
     description:
       'Корпоративно-продуктовая презентация российского производителя кабеля: ассортимент, логистика, реализованные объекты и подтверждение экспертизы.',
     tools: ['PowerPoint', 'Figma', 'Photoshop'],
@@ -228,7 +229,7 @@ export default function Presentations() {
                 disabled={activeIndex === 0}
                 aria-label="Предыдущий кейс"
               >
-                ←
+                <ArrowLeft size={18} weight="light" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -237,7 +238,7 @@ export default function Presentations() {
                 disabled={activeIndex >= maxStartIndex}
                 aria-label="Следующий кейс"
               >
-                →
+                <ArrowRight size={18} weight="light" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -296,7 +297,7 @@ export default function Presentations() {
               <div className="presentation-card-meta">
                 <span>Case {String(i + 1).padStart(2, '0')}</span>
                 <span style={{ color: project.accent }}>
-                  {project.isPlaceholder ? '[ В РАБОТЕ ]' : '[ ОТКРЫТЬ ]'}
+                  {project.isPlaceholder ? '[ В работе ]' : '[ Открыть ]'}
                 </span>
               </div>
 
@@ -306,7 +307,7 @@ export default function Presentations() {
                 accent={project.accent}
                 images={project.images}
                 slideCount={project.images.length}
-                statusLabel={project.isPlaceholder ? 'МАТЕРИАЛЫ ГОТОВЯТСЯ' : undefined}
+                statusLabel={project.isPlaceholder ? 'Материалы готовятся' : undefined}
               />
 
               {/* Title */}
@@ -335,7 +336,7 @@ export default function Presentations() {
               />
 
               {project.isPlaceholder ? (
-                <span className="presentation-placeholder-note">[ МАТЕРИАЛЫ ГОТОВЯТСЯ ]</span>
+                <span className="presentation-placeholder-note">[ Материалы готовятся ]</span>
               ) : (
                 <div className="presentation-tools">
                   {project.tools.map((tool, toolIndex) => (

@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
 
 const clients = [
   'ПАО «Ростелеком»',
@@ -130,7 +131,6 @@ export default function Hero() {
                 fontSize: '0.62rem',
                 fontWeight: 700,
                 letterSpacing: '0.15em',
-                textTransform: 'uppercase',
                 color: 'var(--hero-text-label)',
                 marginBottom: '0.7rem',
                 textAlign: 'right',
@@ -165,9 +165,7 @@ export default function Hero() {
                 className="hero-btn hero-btn--primary"
               >
                 <span>Смотреть кейсы</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M12 5v14M5 12l7 7 7-7" />
-                </svg>
+                <ArrowDown size={14} weight="light" aria-hidden="true" />
               </a>
 
               <a
@@ -177,9 +175,7 @@ export default function Hero() {
                 className="hero-btn hero-btn--ghost"
               >
                 <span>Telegram</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M7 17L17 7M17 7H7M17 7v10" />
-                </svg>
+                <ArrowUpRight size={14} weight="light" aria-hidden="true" />
               </a>
             </div>
           </motion.div>
@@ -203,7 +199,7 @@ export default function Hero() {
           flexWrap: 'wrap',
         }}
       >
-        {(['© 2026 Илья Хаймин', 'Сайты · Презентации · B2B-коммуникация', 'Scroll ↓'] as const).map((text, i) => (
+        {(['© 2026 Илья Хаймин', 'Сайты · Презентации · B2B-коммуникация', 'Листать'] as const).map((text, i) => (
           <span
             key={text}
             className={i === 1 ? 'hide-on-mobile' : ''}
@@ -212,11 +208,14 @@ export default function Hero() {
               fontSize: '0.62rem',
               fontWeight: 600,
               letterSpacing: '0.12em',
-              textTransform: 'uppercase',
               color: 'var(--hero-text-label)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
             }}
           >
             {text}
+            {i === 2 && <ArrowDown size={12} weight="light" aria-hidden="true" />}
           </span>
         ))}
       </motion.div>
