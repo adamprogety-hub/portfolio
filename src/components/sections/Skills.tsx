@@ -226,18 +226,7 @@ export default function Skills() {
             flexWrap: 'wrap',
           }}
         >
-          <div>
-            <span
-              className="text-label"
-              style={{ color: 'var(--accent-magenta)' }}
-            >
-              // 03
-            </span>
-            <h2 className="text-section-title" style={{ marginTop: '0.5rem' }}>
-              Инструменты и навыки
-            </h2>
-          </div>
-          <span className="text-label">Design · AI · Communication</span>
+          <h2 className="text-section-title">Инструменты и навыки</h2>
         </div>
       </div>
 

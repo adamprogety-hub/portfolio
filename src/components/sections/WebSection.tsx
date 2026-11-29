@@ -1,30 +1,18 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import WebPreview from '../ui/WebPreview';
 import Lightbox from '../ui/Lightbox';
 
+const webProjectOrder = ['case-04', 'case-05', 'case-06', 'gos-lend', 'asp-cleaning', 'komega-lab'];
+const webProjectScope = 'Дизайн / Копирайтинг / Верстка / Администрирование';
+
 const webProjects = [
-  {
-    id: 'web3d-portfolio',
-    title: 'Портфолио: Brutalist Edition',
-    subtitle: 'WebGL & Framer Motion',
-    scope: 'Дизайн / Код / 3D / Хостинг',
-    description:
-      'Этот сайт. Персональное портфолио в индустриальном брутализме с интерактивными 3D-сценами на React Three Fiber, покадровыми анимациями и видеобэкграундами. Полностью адаптивная вёрстка, кастомный курсор и превью презентаций.',
-    stack: ['Next.js', 'React Three Fiber', 'Framer Motion', 'Tailwind', 'Vercel'],
-    url: '/', // Current site
-    accent: 'var(--accent-cyan)',
-    displayUrl: 'khaimin.ru',
-    images: Array.from({length: 4}, (_, i) => `/images/web/portfolio/${i + 1}.jpg`),
-  },
   {
     id: 'gos-lend',
     title: 'Зелёный контур',
-    subtitle: 'Лендинг дезинсекции & арбористики',
-    scope: 'Дизайн / Код / Логотип / Копирайтинг / Домен / Хостинг',
     description:
       'Премиальный лендинг для компании по обработке земельных участков от клещей, борщевика и вредителей. 10 услуг, интерактивный квиз-калькулятор, секция команды и отзывов, Bento-grid UI, мобильный sticky CTA и SEO-оптимизация под Москву и МО.',
     stack: ['Next.js', 'React Three Fiber', 'GSAP', 'Tailwind', 'Supabase'],
@@ -32,25 +20,23 @@ const webProjects = [
     accent: 'var(--accent-lime)',
     displayUrl: 'portfolio-37do.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/green/${i + 1}.jpg`),
+    isPlaceholder: false,
   },
   {
     id: 'asp-cleaning',
     title: 'Аурачистоты.рф',
-    subtitle: 'Экстренный клининг 24/7',
-    scope: 'Дизайн / Код / Логотип / Копирайтинг / Домен / Хостинг',
     description:
       'Сайт для компании экстренной уборки после смерти, пожара и затопления. Тёмный премиальный дизайн, 6 направлений услуг, протокол работы, блок «дилетанты = угроза» для формирования доверия, форма экстренной связи и Schema.org разметка.',
     stack: ['Next.js', 'Supabase', 'Framer Motion', 'SSR', 'Tailwind'],
-    url: 'https://portfolio-b2bo.vercel.app',
+    url: 'https://aura-two-steel-43.vercel.app',
     accent: 'var(--accent-magenta)',
-    displayUrl: 'portfolio-b2bo.vercel.app',
+    displayUrl: 'aura-two-steel-43.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/aura/${i + 1}.jpg`),
+    isPlaceholder: false,
   },
   {
     id: 'komega-lab',
     title: 'Комега — 3D-лаборатория',
-    subtitle: 'Интерактивный 3D-конфигуратор ПЛК',
-    scope: 'Дизайн / Код / 3D / Анимация / Хостинг',
     description:
       'Веб-лаборатория промышленных контроллеров МЗТА с интерактивным 3D-просмотром. Четыре модели ПЛК на вращающемся подиуме, HMI-дашборды на экранах контроллеров, кинематографические переходы между продуктами и детальные спецификации.',
     stack: ['Next.js', 'React Three Fiber', 'GSAP', 'Tailwind', 'Vercel'],
@@ -58,8 +44,45 @@ const webProjects = [
     accent: 'var(--accent-cyan)',
     displayUrl: 'komega.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/komega/${i + 1}.jpg`),
+    isPlaceholder: false,
   },
-];
+  {
+    id: 'case-04',
+    title: 'АЦИнжиниринг: АСУ ТП',
+    description:
+      'Сайт инжиниринговой компании по программированию ПЛК, сборке шкафов управления и разработке SCADA. Интерактивный конфигуратор помогает собрать параметры объекта, оценить ориентировочную стоимость и подготовить спецификацию.',
+    stack: ['Next.js', 'React', 'UX/UI', 'Tailwind', 'Vercel'],
+    url: 'https://asu-tp-original.vercel.app',
+    accent: 'var(--accent-lime)',
+    displayUrl: 'asu-tp-original.vercel.app',
+    images: Array.from({length: 3}, (_, i) => `/images/web/case-04/${i + 1}.png`),
+    isPlaceholder: false,
+  },
+  {
+    id: 'case-05',
+    title: 'МЗТА Инжиниринг',
+    description:
+      'Лендинг по модернизации и сборке шкафов автоматики для бизнес-центров. Упакованы инженерные преимущества, компоненты под задачи объекта, сценарии интеграции с BMS и процесс работы с техническим заданием.',
+    stack: ['Next.js', 'React', 'Framer Motion', 'Tailwind', 'Vercel'],
+    url: 'https://eng-new-ten.vercel.app',
+    accent: 'var(--accent-magenta)',
+    displayUrl: 'eng-new-ten.vercel.app',
+    images: Array.from({length: 3}, (_, i) => `/images/web/case-05/${i + 1}.png`),
+    isPlaceholder: false,
+  },
+  {
+    id: 'case-06',
+    title: 'OCF Copilot',
+    description:
+      'Интерфейс для подключения и диагностики ПЛК, OPC-серверов, IoT-шлюзов и полевых устройств. В продукте объединены управление промышленными узлами, мониторинг соединений и AI-помощник по настройке оборудования.',
+    stack: ['Next.js', 'React', 'AI', 'OPC UA', 'Tailwind'],
+    url: 'https://ocf-hub-1.vercel.app',
+    accent: 'var(--accent-cyan)',
+    displayUrl: 'ocf-hub-1.vercel.app',
+    images: Array.from({length: 3}, (_, i) => `/images/web/case-06/${i + 1}.png`),
+    isPlaceholder: false,
+  },
+].sort((a, b) => webProjectOrder.indexOf(a.id) - webProjectOrder.indexOf(b.id));
 
 const cardVariants = {
   hidden: { opacity: 0, y: 50 },
@@ -76,7 +99,68 @@ const cardVariants = {
 
 export default function WebSection() {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [activeProject, setActiveProject] = useState<any | null>(null);
+  const [activeProject, setActiveProject] = useState<(typeof webProjects)[number] | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(2);
+  const [visibleSlots, setVisibleSlots] = useState(2.5);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollFrameRef = useRef<number | null>(null);
+  const maxStartIndex = Math.ceil(webProjects.length - visibleSlots);
+  const visibleRangeLabel = visibleCount === 1
+    ? String(activeIndex + 1).padStart(2, '0')
+    : `${String(activeIndex + 1).padStart(2, '0')}—${String(Math.min(activeIndex + visibleCount, webProjects.length)).padStart(2, '0')}`;
+
+  const scrollToProject = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(index, maxStartIndex));
+    const track = trackRef.current;
+    const card = track?.querySelector<HTMLElement>(`[data-web-index="${nextIndex}"]`);
+    const firstCard = track?.querySelector<HTMLElement>('[data-web-index="0"]');
+
+    if (!track || !card) return;
+    track.scrollTo({
+      left: card.offsetLeft - (firstCard?.offsetLeft ?? 0),
+      behavior: 'smooth',
+    });
+    setActiveIndex(nextIndex);
+  };
+
+  const updateActiveProject = () => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-web-index]'));
+      const cardStep = cards.length > 1
+        ? cards[1].offsetLeft - cards[0].offsetLeft
+        : cards[0]?.offsetWidth ?? 1;
+      const nextIndex = Math.min(Math.round(track.scrollLeft / cardStep), maxStartIndex);
+
+      setActiveIndex(nextIndex);
+    });
+  };
+
+  useEffect(() => {
+    const syncSliderLayout = () => {
+      const width = window.innerWidth;
+      const [nextVisibleSlots, nextVisibleCount] = width > 768
+        ? [2.5, 2]
+        : [1.5, 1];
+
+      setVisibleSlots(nextVisibleSlots);
+      setVisibleCount(nextVisibleCount);
+      setActiveIndex((index) => Math.min(index, Math.ceil(webProjects.length - nextVisibleSlots)));
+    };
+
+    syncSliderLayout();
+    window.addEventListener('resize', syncSliderLayout);
+
+    return () => {
+      window.removeEventListener('resize', syncSliderLayout);
+      if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    };
+  }, []);
 
   return (
     <section
@@ -97,206 +181,156 @@ export default function WebSection() {
             flexWrap: 'wrap',
           }}
         >
-          <div>
-            <span className="text-label" style={{ color: 'var(--accent-cyan)' }}>
-              // 02
-            </span>
-            <h2 className="text-section-title" style={{ marginTop: '0.5rem' }}>
-              Интерактивный Web
-            </h2>
+          <h2 className="text-section-title">Веб</h2>
+          <div className="presentations-controls">
+            <div className="presentations-control-row">
+              <div className="presentations-counter" aria-live="polite" aria-atomic="true">
+                <strong>{visibleRangeLabel}</strong>
+                <span>/ {String(webProjects.length).padStart(2, '0')}</span>
+              </div>
+              <button
+                type="button"
+                className="presentations-nav-button"
+                onClick={() => scrollToProject(activeIndex - 1)}
+                disabled={activeIndex === 0}
+                aria-label="Предыдущий Web-кейс"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                className="presentations-nav-button"
+                onClick={() => scrollToProject(activeIndex + 1)}
+                disabled={activeIndex >= maxStartIndex}
+                aria-label="Следующий Web-кейс"
+              >
+                →
+              </button>
+            </div>
           </div>
-          <span className="text-label">3D & WebGL Sites</span>
         </div>
 
-        {/* Cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+        <div
+          ref={trackRef}
+          className="presentations-slider-track web-slider-track"
+          onScroll={updateActiveProject}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              scrollToProject(activeIndex - 1);
+            }
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              scrollToProject(activeIndex + 1);
+            }
+          }}
+          role="region"
+          aria-roledescription="карусель"
+          aria-label="Интерактивные Web-кейсы"
+          tabIndex={0}
+        >
           {webProjects.map((project, i) => (
             <motion.article
               key={project.id}
+              data-web-index={i}
               custom={i}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, margin: '-80px' }}
+              viewport={{ once: true, margin: '-50px' }}
               variants={cardVariants}
-              className="brutal-card web-project-card"
+              className="brutal-card web-slider-card"
               onMouseEnter={() => setHoveredCard(project.id)}
               onMouseLeave={() => setHoveredCard(null)}
             >
-              {/* Screenshot Preview */}
-              <div 
-                className="web-project-preview" 
-                style={{ position: 'relative', overflow: 'hidden' }}
-              >
-                {/* Decorative browser chrome */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '2.5rem',
-                    borderBottom: '1px solid var(--border)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    padding: '0 1rem',
-                    gap: '0.5rem',
-                    zIndex: 10,
-                    background: 'rgba(0, 0, 0, 0.6)',
-                    backdropFilter: 'blur(10px)',
-                  }}
-                >
+              <div className="presentation-card-meta">
+                <span>Web {String(i + 1).padStart(2, '0')}</span>
+                <span style={{ color: project.accent }}>
+                  {project.isPlaceholder ? '[ В РАБОТЕ ]' : '[ ОТКРЫТЬ ]'}
+                </span>
+              </div>
+
+              <div className="web-slider-preview">
+                <div className="web-slider-browser-bar">
                   <div style={{ width: 8, height: 8, background: '#FF5F57' }} />
                   <div style={{ width: 8, height: 8, background: '#FEBC2E' }} />
                   <div style={{ width: 8, height: 8, background: '#28C840' }} />
-                  <span
-                    className="text-label"
-                    style={{
-                      marginLeft: '1rem',
-                      fontSize: '0.6rem',
-                      color: 'var(--fg-muted)',
-                    }}
-                  >
+                  <span className="web-slider-url">
                     {project.displayUrl}
                   </span>
                 </div>
 
-                {/* Screenshot Interactive Gallery */}
-                <div 
-                  onClick={() => setActiveProject(project)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    padding: '2rem 1rem',
-                    cursor: 'pointer'
+                <button
+                  type="button"
+                  className="web-slider-preview-button"
+                  onClick={() => {
+                    if (!project.isPlaceholder) setActiveProject(project);
                   }}
+                  disabled={project.isPlaceholder}
+                  aria-label={project.isPlaceholder
+                    ? `Материалы проекта «${project.title}» готовятся`
+                    : `Открыть галерею проекта «${project.title}»`}
                 >
-                  <WebPreview 
-                    isHovered={hoveredCard === project.id} 
-                    accent={project.accent} 
-                    images={project.images} 
+                  <WebPreview
+                    isHovered={hoveredCard === project.id}
+                    accent={project.accent}
+                    images={project.images}
                   />
-                </div>
+                </button>
               </div>
 
-              {/* Content */}
-              <div
-                style={{
-                  padding: 'clamp(1.5rem, 3vw, 2.5rem)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
-                  <span
-                    className="text-label"
-                    style={{ color: project.accent, marginBottom: '1rem', display: 'block' }}
-                  >
-                    {project.subtitle}
+              <h3 className="web-slider-title">{project.title}</h3>
+
+              <p className="web-slider-description">{project.description}</p>
+
+              <div className="web-slider-scope">
+                ◆ {webProjectScope}
+              </div>
+
+              <div className="presentation-tools">
+                {project.stack.map((tech, stackIndex) => (
+                  <span key={tech} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    <span style={{ color: 'var(--fg)' }}>{tech}</span>
+                    {stackIndex < project.stack.length - 1 && (
+                      <span style={{ color: project.accent, marginLeft: '0.5rem' }}>{'//'}</span>
+                    )}
                   </span>
-                  <h3
-                    style={{
-                      fontSize: 'clamp(1.1rem, 2.5vw, 1.8rem)',
-                      fontWeight: 800,
-                      letterSpacing: '-0.02em',
-                      lineHeight: 1.15,
-                      marginBottom: '1.5rem',
-                    }}
-                  >
-                    {project.title}
-                  </h3>
-                  <p
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.8rem',
-                      color: 'var(--fg-muted)',
-                      lineHeight: 1.6,
-                      marginBottom: '1.5rem',
-                    }}
-                  >
-                    {project.description}
-                  </p>
-
-                  {/* Scope — full-cycle indicator */}
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.65rem',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      color: project.accent,
-                      marginBottom: '1.2rem',
-                      padding: '0.4rem 0.7rem',
-                      border: `1px solid ${project.accent}33`,
-                      background: `${project.accent}08`,
-                      width: 'fit-content',
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    ◆ {project.scope}
-                  </div>
-
-                  {/* Stack tags */}
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.7rem',
-                      letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      columnGap: '0.5rem',
-                      rowGap: '0.2rem',
-                      alignItems: 'center',
-                    }}
-                  >
-                    {project.stack.map((tech, i) => (
-                      <span key={tech} style={{ display: 'inline-flex', alignItems: 'center' }}>
-                        <span style={{ color: 'var(--fg)' }}>{tech}</span>
-                        {i < project.stack.length - 1 && (
-                          <span style={{ color: project.accent, margin: '0 0 0 0.5rem' }}>//</span>
-                        )}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <div style={{ marginTop: '2rem' }}>
-                  {project.url === '/' ? (
-                    <a
-                      href="#hero"
-                      className="brutal-btn"
-                      style={{ opacity: 0.6 }}
-                    >
-                      [ ВЫ ЗДЕСЬ ]
-                    </a>
-                  ) : (
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="brutal-btn"
-                    >
-                      Открыть сайт
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M7 17L17 7M17 7H7M17 7v10" />
-                      </svg>
-                    </a>
-                  )}
-                </div>
+                ))}
               </div>
+
+              {project.url ? (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="brutal-btn web-slider-link"
+                >
+                  Открыть сайт
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M7 17L17 7M17 7H7M17 7v10" />
+                  </svg>
+                </a>
+              ) : (
+                <span className="presentation-placeholder-note web-slider-link">
+                  [ МАТЕРИАЛЫ ГОТОВЯТСЯ ]
+                </span>
+              )}
             </motion.article>
+          ))}
+        </div>
+
+        <div
+          className="presentations-progress web-slider-progress"
+          aria-label="Навигация по Web-кейсам"
+        >
+          {webProjects.map((project, index) => (
+            <button
+              key={project.id}
+              type="button"
+              className={index >= activeIndex && index < activeIndex + visibleCount ? 'is-active' : ''}
+              onClick={() => scrollToProject(index)}
+              aria-label={`Перейти к Web-кейсу ${index + 1}`}
+              aria-pressed={index >= activeIndex && index < activeIndex + visibleCount}
+            />
           ))}
         </div>
       </div>

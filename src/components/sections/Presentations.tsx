@@ -1,11 +1,24 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SlidePreview from '../ui/SlidePreview';
 import Lightbox from '../ui/Lightbox';
 
-const projects = [
+interface PresentationProject {
+  id: string;
+  title: string;
+  description: string;
+  tools: string[];
+  accent: string;
+  images: string[];
+  isPlaceholder?: boolean;
+}
+
+const caseImages = (caseId: string, pages: number[]) =>
+  pages.map((page) => `/images/presentations/${caseId}/Page ${page}.png`);
+
+const projects: PresentationProject[] = [
   {
     id: 'mzta',
     title: 'МЗТА: экосистема АСУ ТП',
@@ -42,6 +55,60 @@ const projects = [
     accent: 'var(--accent-orange)',
     images: Array.from({length: 7}, (_, i) => `/images/presentations/courses/${i + 1}.jpg`),
   },
+  {
+    id: 'case-05',
+    title: 'SuperSCADA: продуктовый дек',
+    description:
+      'Продуктовый дек SCADA-платформы: интерфейс, ГИС, сценарии внедрения и Q&A для ЛПР и технических специалистов.',
+    tools: ['Figma', 'PowerPoint', 'Photoshop'],
+    accent: 'var(--accent-orange)',
+    images: caseImages('case-05', [5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19]),
+  },
+  {
+    id: 'case-06',
+    title: 'NETRON: производитель кабеля',
+    description:
+      'Корпоративно-продуктовая презентация российского производителя кабеля: ассортимент, логистика, реализованные объекты и подтверждение экспертизы.',
+    tools: ['PowerPoint', 'Figma', 'Photoshop'],
+    accent: 'var(--accent-lime)',
+    images: caseImages('case-06', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+  },
+  {
+    id: 'case-07',
+    title: 'DataHouse: облачные решения',
+    description:
+      'Техническая презентация облачной платформы: архитектура, виртуальные машины, GPU, Bare Metal и отказоустойчивые хранилища.',
+    tools: ['PowerPoint', 'Figma', 'Illustrator'],
+    accent: 'var(--accent-orange)',
+    images: caseImages('case-07', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+  },
+  {
+    id: 'case-08',
+    title: 'DataHouse: дата-центр',
+    description:
+      'Презентация провайдеро-независимого ЦОДа в Екатеринбурге: инженерные системы, безопасность, аренда серверов и стоек.',
+    tools: ['PowerPoint', 'Figma', 'Photoshop'],
+    accent: 'var(--accent-lime)',
+    images: caseImages('case-08', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+  },
+  {
+    id: 'case-09',
+    title: 'SuperSCADA: версии платформы',
+    description:
+      'Продуктовый дек о версиях SuperSCADA — от Trial до Enterprise: функциональность, серверная архитектура, СУБД и сертификация.',
+    tools: ['Figma', 'PowerPoint', 'Photoshop'],
+    accent: 'var(--accent-magenta)',
+    images: caseImages('case-09', [2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 15]),
+  },
+  {
+    id: 'case-10',
+    title: 'МЗТА: рынок АСУ ТП',
+    description:
+      'Аналитическая презентация рынка АСУ ТП и ПЛК: сегментация, импортозамещение, потенциал роста и конкурентное позиционирование.',
+    tools: ['PowerPoint', 'Figma', 'Excel'],
+    accent: 'var(--accent-orange)',
+    images: caseImages('case-10', [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+  },
 ];
 
 const cardVariants = {
@@ -59,7 +126,74 @@ const cardVariants = {
 
 export default function Presentations() {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [activeProject, setActiveProject] = useState<any | null>(null);
+  const [activeProject, setActiveProject] = useState<PresentationProject | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(2);
+  const [visibleSlots, setVisibleSlots] = useState(2.5);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollFrameRef = useRef<number | null>(null);
+  const maxStartIndex = Math.ceil(projects.length - visibleSlots);
+  const visibleRangeLabel = visibleCount === 1
+    ? String(activeIndex + 1).padStart(2, '0')
+    : `${String(activeIndex + 1).padStart(2, '0')}—${String(Math.min(activeIndex + visibleCount, projects.length)).padStart(2, '0')}`;
+
+  const scrollToProject = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(index, maxStartIndex));
+    const track = trackRef.current;
+    const card = track?.querySelector<HTMLElement>(`[data-case-index="${nextIndex}"]`);
+    const firstCard = track?.querySelector<HTMLElement>('[data-case-index="0"]');
+
+    if (!track || !card) return;
+    track.scrollTo({
+      left: card.offsetLeft - (firstCard?.offsetLeft ?? 0),
+      behavior: 'smooth',
+    });
+    setActiveIndex(nextIndex);
+  };
+
+  const updateActiveProject = () => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    if (scrollFrameRef.current !== null) {
+      cancelAnimationFrame(scrollFrameRef.current);
+    }
+
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-case-index]'));
+      const cardStep = cards.length > 1
+        ? cards[1].offsetLeft - cards[0].offsetLeft
+        : cards[0]?.offsetWidth ?? 1;
+      const nextIndex = Math.min(Math.round(track.scrollLeft / cardStep), maxStartIndex);
+
+      setActiveIndex(nextIndex);
+    });
+  };
+
+  useEffect(() => {
+    const syncSliderLayout = () => {
+      const width = window.innerWidth;
+      const [nextVisibleSlots, nextVisibleCount] = width >= 1600
+        ? [4.5, 4]
+        : width >= 1200
+          ? [3.5, 3]
+          : width > 768
+            ? [2.5, 2]
+            : [1.5, 1];
+
+      setVisibleSlots(nextVisibleSlots);
+      setVisibleCount(nextVisibleCount);
+      setActiveIndex((index) => Math.min(index, Math.ceil(projects.length - nextVisibleSlots)));
+    };
+
+    syncSliderLayout();
+    window.addEventListener('resize', syncSliderLayout);
+
+    return () => {
+      window.removeEventListener('resize', syncSliderLayout);
+      if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    };
+  }, []);
 
   return (
     <section
@@ -80,45 +214,99 @@ export default function Presentations() {
             flexWrap: 'wrap',
           }}
         >
-          <div>
-            <span className="text-label" style={{ color: 'var(--accent-lime)' }}>
-              // 01
-            </span>
-            <h2 className="text-section-title" style={{ marginTop: '0.5rem' }}>
-              Презентации
-            </h2>
+          <h2 className="text-section-title">Презентации</h2>
+          <div className="presentations-controls">
+            <div className="presentations-control-row">
+              <div className="presentations-counter" aria-live="polite" aria-atomic="true">
+                <strong>{visibleRangeLabel}</strong>
+                <span>/ {String(projects.length).padStart(2, '0')}</span>
+              </div>
+              <button
+                type="button"
+                className="presentations-nav-button"
+                onClick={() => scrollToProject(activeIndex - 1)}
+                disabled={activeIndex === 0}
+                aria-label="Предыдущий кейс"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                className="presentations-nav-button"
+                onClick={() => scrollToProject(activeIndex + 1)}
+                disabled={activeIndex >= maxStartIndex}
+                aria-label="Следующий кейс"
+              >
+                →
+              </button>
+            </div>
           </div>
-          <span className="text-label">Slide Design & Strategy</span>
         </div>
 
-        {/* Grid */}
-        <div className="presentations-grid">
+        <div
+          ref={trackRef}
+          className="presentations-slider-track"
+          onScroll={updateActiveProject}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              scrollToProject(activeIndex - 1);
+            }
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              scrollToProject(activeIndex + 1);
+            }
+          }}
+          role="region"
+          aria-roledescription="карусель"
+          aria-label="Кейсы презентаций"
+          tabIndex={0}
+        >
           {projects.map((project, i) => (
             <motion.article
               key={project.id}
+              data-case-index={i}
               custom={i}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-50px' }}
               variants={cardVariants}
-              className="brutal-card presentation-card"
-              onClick={() => setActiveProject(project)}
+              className={`brutal-card presentation-card${project.isPlaceholder ? ' is-placeholder' : ''}`}
+              onClick={() => {
+                if (!project.isPlaceholder) setActiveProject(project);
+              }}
+              onKeyDown={(event) => {
+                if (!project.isPlaceholder && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  setActiveProject(project);
+                }
+              }}
               onMouseEnter={() => setHoveredCard(project.id)}
               onMouseLeave={() => setHoveredCard(null)}
+              role={project.isPlaceholder ? undefined : 'button'}
+              tabIndex={project.isPlaceholder ? undefined : 0}
+              aria-label={`${String(i + 1).padStart(2, '0')}: ${project.title}${project.isPlaceholder ? ', материалы готовятся' : ', открыть галерею'}`}
               style={{
-                padding: '2rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.5rem',
-                cursor: 'pointer', // Indicates interaction
+                cursor: project.isPlaceholder ? 'default' : 'pointer',
               }}
             >
+              <div className="presentation-card-meta">
+                <span>Case {String(i + 1).padStart(2, '0')}</span>
+                <span style={{ color: project.accent }}>
+                  {project.isPlaceholder ? '[ В РАБОТЕ ]' : '[ ОТКРЫТЬ ]'}
+                </span>
+              </div>
+
               {/* Interactive Presentation Deck */}
-              <SlidePreview 
-                isHovered={hoveredCard === project.id} 
-                accent={project.accent} 
-                images={(project as any).images} 
-                slideCount={(project as any).images.length}
+              <SlidePreview
+                isHovered={hoveredCard === project.id}
+                accent={project.accent}
+                images={project.images}
+                slideCount={project.images.length}
+                statusLabel={project.isPlaceholder ? 'МАТЕРИАЛЫ ГОТОВЯТСЯ' : undefined}
               />
 
               {/* Title */}
@@ -146,30 +334,34 @@ export default function Presentations() {
                 dangerouslySetInnerHTML={{ __html: project.description }}
               />
 
-              {/* Tool tags */}
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  columnGap: '0.5rem',
-                  rowGap: '0.2rem',
-                  alignItems: 'center',
-                }}
-              >
-                {project.tools.map((tool, i) => (
-                  <span key={tool} style={{ display: 'inline-flex', alignItems: 'center' }}>
-                    <span style={{ color: 'var(--fg)' }}>{tool}</span>
-                    {i < project.tools.length - 1 && (
-                      <span style={{ color: project.accent, margin: '0 0 0 0.5rem' }}>//</span>
-                    )}
-                  </span>
-                ))}
-              </div>
+              {project.isPlaceholder ? (
+                <span className="presentation-placeholder-note">[ МАТЕРИАЛЫ ГОТОВЯТСЯ ]</span>
+              ) : (
+                <div className="presentation-tools">
+                  {project.tools.map((tool, toolIndex) => (
+                    <span key={tool} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                      <span style={{ color: 'var(--fg)' }}>{tool}</span>
+                      {toolIndex < project.tools.length - 1 && (
+                        <span style={{ color: project.accent, marginLeft: '0.5rem' }}>{'//'}</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
             </motion.article>
+          ))}
+        </div>
+
+        <div className="presentations-progress" aria-label="Навигация по кейсам">
+          {projects.map((project, index) => (
+            <button
+              key={project.id}
+              type="button"
+              className={index >= activeIndex && index < activeIndex + visibleCount ? 'is-active' : ''}
+              onClick={() => scrollToProject(index)}
+              aria-label={`Перейти к кейсу ${index + 1}`}
+              aria-pressed={index >= activeIndex && index < activeIndex + visibleCount}
+            />
           ))}
         </div>
       </div>

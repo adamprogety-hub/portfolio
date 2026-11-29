@@ -18,30 +18,35 @@ export default function Preloader() {
 
   useEffect(() => {
     let currentLine = 0;
-    
+    let completionTimeout: ReturnType<typeof setTimeout> | undefined;
+
     // Smooth, aggressive ticking speed
     const interval = setInterval(() => {
       setLines((prev) => [...prev, terminalLines[currentLine]]);
       currentLine++;
-      
+
       if (currentLine >= terminalLines.length) {
         clearInterval(interval);
-        
+
         // Brief pause on the last line before executing transition
-        setTimeout(() => {
+        completionTimeout = setTimeout(() => {
           setIsComplete(true);
-        }, 500); 
+        }, 500);
       }
     }, 250); // 250ms per line -> ~1.5 seconds total
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (completionTimeout) clearTimeout(completionTimeout);
+    };
   }, []);
 
   return (
     <AnimatePresence>
       {!isComplete && (
         <motion.div
-          className="fixed inset-0 z-[9999] bg-[#050505] flex flex-col justify-end overflow-hidden"
+          className="site-preloader fixed inset-0 z-[9999] bg-[#050505] flex flex-col justify-end overflow-hidden"
+          aria-hidden="true"
           exit={{ 
             y: '-100%', 
             transition: { 

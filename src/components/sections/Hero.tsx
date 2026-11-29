@@ -87,27 +87,6 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           >
-            {/* Роль */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-              <span style={{
-                display: 'inline-block',
-                width: 5,
-                height: 5,
-                background: 'var(--hero-text-label)',
-                flexShrink: 0,
-              }} />
-              <span style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.65rem',
-                fontWeight: 600,
-                letterSpacing: '0.15em',
-                textTransform: 'uppercase',
-                color: 'var(--hero-text-label)',
-              }}>
-                Коммуникационный дизайнер · Дизайнер презентаций
-              </span>
-            </div>
-
             {/* Имя */}
             <h1 style={{
               fontFamily: 'var(--font-heading)',
@@ -143,27 +122,6 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
           >
-            {/* Статус — мини-лейбл сверху */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.5rem' }}>
-              <span style={{
-                width: 6, height: 6,
-                background: '#4ade80',
-                borderRadius: '50%',
-                boxShadow: '0 0 7px #4ade80',
-                flexShrink: 0,
-              }} />
-              <span style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.62rem',
-                fontWeight: 600,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                color: 'var(--hero-text-label)',
-              }}>
-                Открыт к предложениям · Москва
-              </span>
-            </div>
-
             {/* Клиенты */}
             <div style={{ width: '100%' }}>
               <span style={{

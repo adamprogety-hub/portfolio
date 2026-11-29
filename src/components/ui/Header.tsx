@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 
 const navLinks = [
-  { name: 'Кейсы',     href: '#presentations' },
+  { name: 'Презентации', href: '#presentations' },
   { name: 'Веб',       href: '#web' },
   { name: 'Навыки',    href: '#навыки' },
   { name: 'Опыт',      href: '#опыт' },

@@ -8,9 +8,16 @@ interface SlidePreviewProps {
   accent: string;
   images?: string[];
   slideCount?: number;
+  statusLabel?: string;
 }
 
-export default function SlidePreview({ isHovered, accent, images, slideCount = 24 }: SlidePreviewProps) {
+export default function SlidePreview({
+  isHovered,
+  accent,
+  images,
+  slideCount = 24,
+  statusLabel,
+}: SlidePreviewProps) {
   return (
     <div
       style={{
@@ -136,8 +143,8 @@ export default function SlidePreview({ isHovered, accent, images, slideCount = 2
       {/* Badge Slide Count */}
       <motion.div
         animate={{
-          opacity: isHovered ? 1 : 0,
-          y: isHovered ? 0 : 10
+          opacity: isHovered || statusLabel ? 1 : 0,
+          y: isHovered || statusLabel ? 0 : 10,
         }}
         style={{
           position: 'absolute',
@@ -152,7 +159,7 @@ export default function SlidePreview({ isHovered, accent, images, slideCount = 2
           letterSpacing: '0.05em'
         }}
       >
-        {slideCount} SLIDES
+        {statusLabel ?? `${slideCount} SLIDES`}
       </motion.div>
     </div>
   );

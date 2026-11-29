@@ -49,7 +49,13 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
         }}
       >
         {images && images[2] ? (
-          <Image src={images[2]} alt="Screen 3" fill style={{ objectFit: 'cover', objectPosition: 'top center' }} />
+          <Image
+            src={images[2]}
+            alt="Screen 3"
+            fill
+            sizes="(max-width: 768px) 55vw, (max-width: 1199px) 35vw, 25vw"
+            style={{ objectFit: 'cover', objectPosition: 'top center' }}
+          />
         ) : (
           <span style={{ fontSize: '5rem', fontWeight: 900, color: 'var(--bg)', WebkitTextStroke: `1px ${accent}40`, position: 'absolute', right: '-5%', bottom: '-15%' }}>03</span>
         )}
@@ -79,7 +85,13 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
         }}
       >
         {images && images[1] ? (
-          <Image src={images[1]} alt="Screen 2" fill style={{ objectFit: 'cover', objectPosition: 'top center' }} />
+          <Image
+            src={images[1]}
+            alt="Screen 2"
+            fill
+            sizes="(max-width: 768px) 55vw, (max-width: 1199px) 35vw, 25vw"
+            style={{ objectFit: 'cover', objectPosition: 'top center' }}
+          />
         ) : (
           <span style={{ fontSize: '5rem', fontWeight: 900, color: 'var(--bg)', WebkitTextStroke: `1px ${accent}80`, position: 'absolute', right: '-5%', bottom: '-15%' }}>02</span>
         )}
@@ -123,7 +135,13 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
           }}
         />
         {images && images[0] ? (
-          <Image src={images[0]} alt="Screen 1" fill style={{ objectFit: 'cover', objectPosition: 'top left' }} />
+          <Image
+            src={images[0]}
+            alt="Screen 1"
+            fill
+            sizes="(max-width: 768px) 55vw, (max-width: 1199px) 35vw, 25vw"
+            style={{ objectFit: 'cover', objectPosition: 'top left' }}
+          />
         ) : (
           <>
             <span className="text-label" style={{ color: accent, zIndex: 1, backgroundColor: '#111', padding: '0.25rem 0.5rem', border: `1px solid ${accent}40` }}>

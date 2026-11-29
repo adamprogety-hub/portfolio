@@ -70,18 +70,7 @@ export default function Timeline() {
             flexWrap: 'wrap',
           }}
         >
-          <div>
-            <span
-              className="text-label"
-              style={{ color: 'var(--accent-orange)' }}
-            >
-              // 04
-            </span>
-            <h2 className="text-section-title" style={{ marginTop: '0.5rem' }}>
-              Таймлайн
-            </h2>
-          </div>
-          <span className="text-label">Career Path</span>
+          <h2 className="text-section-title">Таймлайн</h2>
         </div>
 
         {/* Timeline */}

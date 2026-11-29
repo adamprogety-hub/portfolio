@@ -179,25 +179,6 @@ export function MegaCTA() {
         }}
       >
         <div style={{ padding: '0 var(--section-pad-x)' }}>
-          {/* Label */}
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase' as const,
-              color: 'var(--accent-lime)',
-              display: 'block',
-              marginBottom: '2rem',
-            }}
-          >
-            // ГОТОВЫ НАЧАТЬ?
-          </motion.span>
-
           {/* MASSIVE headline — strict monochrome style with clean air */}
           <motion.h2
             initial={{ opacity: 0, y: 50 }}
