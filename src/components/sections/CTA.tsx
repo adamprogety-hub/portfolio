@@ -57,7 +57,7 @@ export function MegaCTA() {
             }}
             className="mega-cta-headline"
           >
-            Давайте
+            Мы можем
             <br />
             работать
             <br />
