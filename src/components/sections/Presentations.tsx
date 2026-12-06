@@ -10,7 +10,6 @@ interface PresentationProject {
   id: string;
   title: string;
   description: string;
-  tools: string[];
   accent: string;
   images: string[];
   isPlaceholder?: boolean;
@@ -25,7 +24,6 @@ const projects: PresentationProject[] = [
     title: 'МЗТА: экосистема АСУ ТП',
     description:
       'Генеративный дизайн экосистемы автоматизации. Управление визуальной стратегией бренда со 100-летней&nbsp;историей.',
-    tools: ['Figma', 'Kandinsky', 'PowerPoint'],
     accent: 'var(--accent-lime)',
     images: Array.from({length: 8}, (_, i) => `/images/presentations/mzta/${i + 1}.jpg`),
   },
@@ -34,7 +32,6 @@ const projects: PresentationProject[] = [
     title: 'РТК Автоматика: B2B-питчи',
     description:
       'Упаковка сложного технического контента. Создание базы 20+ адаптируемых слайдов и единого визуального стиля.',
-    tools: ['Figma', 'PowerPoint', 'Illustrator'],
     accent: 'var(--accent-cyan)',
     images: Array.from({length: 5}, (_, i) => `/images/presentations/rtk/${i + 1}.jpg`),
   },
@@ -43,7 +40,6 @@ const projects: PresentationProject[] = [
     title: 'Инвест-презентации',
     description:
       'Финансовые питч-деки для привлечения раундов. Структурирование данных и нарратива.',
-    tools: ['PowerPoint', 'Figma', 'Midjourney'],
     accent: 'var(--accent-magenta)',
     images: Array.from({length: 12}, (_, i) => `/images/presentations/invest/${i + 1}.jpg`),
   },
@@ -52,7 +48,6 @@ const projects: PresentationProject[] = [
     title: 'Курсы ПЛК и SCADA',
     description:
       'Методология и визуальные материалы для офлайн-курсов по промышленной автоматизации.',
-    tools: ['Figma', 'Kandinsky', 'Illustrator'],
     accent: 'var(--accent-orange)',
     images: Array.from({length: 7}, (_, i) => `/images/presentations/courses/${i + 1}.jpg`),
   },
@@ -61,7 +56,6 @@ const projects: PresentationProject[] = [
     title: 'SuperSCADA: продуктовый дек',
     description:
       'Продуктовый дек SCADA-платформы: интерфейс, ГИС, сценарии внедрения и Q&A для ЛПР и технических специалистов.',
-    tools: ['Figma', 'PowerPoint', 'Photoshop'],
     accent: 'var(--accent-orange)',
     images: caseImages('case-05', [5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19]),
   },
@@ -70,7 +64,6 @@ const projects: PresentationProject[] = [
     title: 'Netron: производитель кабеля',
     description:
       'Корпоративно-продуктовая презентация российского производителя кабеля: ассортимент, логистика, реализованные объекты и подтверждение экспертизы.',
-    tools: ['PowerPoint', 'Figma', 'Photoshop'],
     accent: 'var(--accent-lime)',
     images: caseImages('case-06', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
   },
@@ -79,7 +72,6 @@ const projects: PresentationProject[] = [
     title: 'DataHouse: облачные решения',
     description:
       'Техническая презентация облачной платформы: архитектура, виртуальные машины, GPU, Bare Metal и отказоустойчивые хранилища.',
-    tools: ['PowerPoint', 'Figma', 'Illustrator'],
     accent: 'var(--accent-orange)',
     images: caseImages('case-07', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
   },
@@ -88,7 +80,6 @@ const projects: PresentationProject[] = [
     title: 'DataHouse: дата-центр',
     description:
       'Презентация провайдеро-независимого ЦОДа в Екатеринбурге: инженерные системы, безопасность, аренда серверов и стоек.',
-    tools: ['PowerPoint', 'Figma', 'Photoshop'],
     accent: 'var(--accent-lime)',
     images: caseImages('case-08', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
   },
@@ -97,7 +88,6 @@ const projects: PresentationProject[] = [
     title: 'SuperSCADA: версии платформы',
     description:
       'Продуктовый дек о версиях SuperSCADA — от Trial до Enterprise: функциональность, серверная архитектура, СУБД и сертификация.',
-    tools: ['Figma', 'PowerPoint', 'Photoshop'],
     accent: 'var(--accent-magenta)',
     images: caseImages('case-09', [2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 15]),
   },
@@ -106,7 +96,6 @@ const projects: PresentationProject[] = [
     title: 'МЗТА: рынок АСУ ТП',
     description:
       'Аналитическая презентация рынка АСУ ТП и ПЛК: сегментация, импортозамещение, потенциал роста и конкурентное позиционирование.',
-    tools: ['PowerPoint', 'Figma', 'Excel'],
     accent: 'var(--accent-orange)',
     images: caseImages('case-10', [1, 2, 3, 4, 5, 6, 7, 8, 9]),
   },
@@ -197,12 +186,7 @@ export default function Presentations() {
   }, []);
 
   return (
-    <section
-      id="presentations"
-      style={{
-        borderBottom: '2px solid var(--border)',
-      }}
-    >
+    <section id="presentations">
       <div className="section-container">
         {/* Section Header */}
         <div
@@ -292,15 +276,51 @@ export default function Presentations() {
                 flexDirection: 'column',
                 gap: '1.5rem',
                 cursor: project.isPlaceholder ? 'default' : 'pointer',
+                position: 'relative',
               }}
             >
-              <div className="presentation-card-meta">
-                <span>Case {String(i + 1).padStart(2, '0')}</span>
-                <span style={{ color: project.accent }}>
-                  {project.isPlaceholder ? '[ В работе ]' : '[ Открыть ]'}
-                </span>
+              {/* Minimalist neon ribbons */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  overflow: 'hidden',
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }}
+              >
+                <svg
+                  viewBox="0 0 600 400"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                >
+                  <path
+                    d={
+                      i % 2 === 0
+                        ? 'M -20 360 C 140 260, 280 320, 440 160 C 520 80, 570 40, 620 20'
+                        : 'M -20 40 C 160 150, 260 90, 430 230 C 510 300, 565 340, 620 370'
+                    }
+                    stroke={project.accent}
+                    strokeWidth="20"
+                    strokeLinecap="round"
+                    strokeOpacity="0.18"
+                    style={{ filter: `drop-shadow(0 0 16px ${project.accent})` }}
+                  />
+                  <path
+                    d={
+                      i % 2 === 0
+                        ? 'M 40 380 C 190 240, 320 340, 490 190 C 550 135, 590 95, 620 75'
+                        : 'M 30 -10 C 190 170, 300 60, 470 200 C 540 260, 585 295, 620 320'
+                    }
+                    stroke={project.accent}
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeOpacity="0.11"
+                  />
+                </svg>
               </div>
-
               {/* Interactive Presentation Deck */}
               <SlidePreview
                 isHovered={hoveredCard === project.id}
@@ -334,21 +354,6 @@ export default function Presentations() {
                 }}
                 dangerouslySetInnerHTML={{ __html: project.description }}
               />
-
-              {project.isPlaceholder ? (
-                <span className="presentation-placeholder-note">[ Материалы готовятся ]</span>
-              ) : (
-                <div className="presentation-tools">
-                  {project.tools.map((tool, toolIndex) => (
-                    <span key={tool} style={{ display: 'inline-flex', alignItems: 'center' }}>
-                      <span style={{ color: 'var(--fg)' }}>{tool}</span>
-                      {toolIndex < project.tools.length - 1 && (
-                        <span style={{ color: project.accent, marginLeft: '0.5rem' }}>{'//'}</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              )}
             </motion.article>
           ))}
         </div>

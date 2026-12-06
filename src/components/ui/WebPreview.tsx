@@ -14,7 +14,7 @@ export default function WebPreview({ isHovered, accent, images }: WebPreviewProp
     <div
       style={{
         width: '100%',
-        aspectRatio: '16/10',
+        height: '100%',
         position: 'relative',
         display: 'flex',
         alignItems: 'center',

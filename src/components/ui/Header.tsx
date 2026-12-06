@@ -67,6 +67,35 @@ export default function Header() {
           <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>Дизайнер</span>
         </a>
 
+        {/* CENTER: Minimalist neon ribbon logo */}
+        <a
+          href="#hero"
+          aria-label="Наверх"
+          className="hide-on-mobile"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textDecoration: 'none',
+          }}
+        >
+          <svg
+            width="42"
+            height="20"
+            viewBox="0 0 42 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <polygon points="2,20 12,0 16,0 6,20" fill="var(--accent-lime)" />
+            <polygon points="10,20 20,0 24,0 14,20" fill="var(--accent-cyan)" />
+            <polygon points="18,20 28,0 32,0 22,20" fill="var(--accent-magenta)" />
+            <polygon points="26,20 36,0 40,0 30,20" fill="var(--accent-orange)" />
+          </svg>
+        </a>
+
         {/* DESKTOP NAV */}
         <nav
           className="header-nav"
@@ -75,7 +104,7 @@ export default function Header() {
             gap: '2rem',
             alignItems: 'center',
             flex: 1,
-            justifyContent: 'center',
+            justifyContent: 'flex-end',
           }}
         >
           {navLinks.map((link) => (
@@ -99,40 +128,8 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* RIGHT: Контакты CTA — скролл к секции контактов */}
+        {/* RIGHT: Mobile burger */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
-          <a
-            href="#contact"
-            className="header-cta hide-on-mobile"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              textDecoration: 'none',
-              letterSpacing: '0.08em',
-              color: 'var(--fg)',
-              border: '1px solid var(--border)',
-              padding: '0.4rem 0.9rem',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.borderColor = 'var(--fg)';
-              (e.currentTarget as HTMLElement).style.background = 'var(--fg)';
-              (e.currentTarget as HTMLElement).style.color = 'var(--bg)';
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)';
-              (e.currentTarget as HTMLElement).style.background = 'transparent';
-              (e.currentTarget as HTMLElement).style.color = 'var(--fg)';
-            }}
-          >
-            Контакты
-            <ArrowDown size={14} weight="light" aria-hidden="true" />
-          </a>
-
           {/* MOBILE BURGER */}
           <button
             className="header-mobile-toggle"

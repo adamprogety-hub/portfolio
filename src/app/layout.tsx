@@ -5,7 +5,6 @@ import './globals.css';
 import CookieBanner from '@/components/ui/CookieBanner';
 import ScrollProgress from '@/components/ui/ScrollProgress';
 import Header from '@/components/ui/Header';
-import CustomCursor from '@/components/ui/CustomCursor';
 import Preloader from '@/components/ui/Preloader';
 
 /* ─── ШРИФТЫ ──────────────────────────────────────────
@@ -63,7 +62,6 @@ export default function RootLayout({
         style={{ fontFamily: 'var(--font-body)' }}
       >
         <Preloader />
-        <CustomCursor />
         <ScrollProgress />
         <Header />
         {children}

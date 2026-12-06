@@ -27,7 +27,6 @@ export function MegaCTA() {
       style={{
         position: 'relative',
         overflow: 'hidden',
-        borderTop: '2px solid var(--border)',
         background: 'var(--bg)',
         minHeight: '80vh',
         display: 'flex',
@@ -35,6 +34,49 @@ export function MegaCTA() {
         padding: '6rem 0',
       }}
     >
+      {/* Wide neon ribbons background */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      >
+        <svg
+          viewBox="0 0 1440 700"
+          fill="none"
+          preserveAspectRatio="none"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        >
+          <path
+            d="M -60 620 C 260 440, 520 560, 840 320 C 1060 155, 1260 100, 1500 50"
+            stroke="var(--accent-lime)"
+            strokeWidth="36"
+            strokeLinecap="round"
+            strokeOpacity="0.14"
+            style={{ filter: 'drop-shadow(0 0 24px var(--accent-lime))' }}
+          />
+          <path
+            d="M -40 120 C 280 280, 560 140, 900 380 C 1140 550, 1300 600, 1500 640"
+            stroke="var(--accent-cyan)"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeOpacity="0.1"
+            style={{ filter: 'drop-shadow(0 0 20px var(--accent-cyan))' }}
+          />
+          <path
+            d="M 120 690 C 420 480, 680 610, 1020 350 C 1200 210, 1360 160, 1520 130"
+            stroke="var(--accent-magenta)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeOpacity="0.1"
+          />
+        </svg>
+      </div>
+
       <div
         style={{
           width: '100%',
@@ -59,8 +101,6 @@ export function MegaCTA() {
           >
             Мы можем
             <br />
-            работать
-            <br />
             <span
               style={{
                 background: 'linear-gradient(90deg, var(--accent-lime), var(--accent-cyan))',
@@ -70,9 +110,11 @@ export function MegaCTA() {
                 position: 'relative',
                 display: 'inline-block',
                 marginTop: '0.1rem',
+                whiteSpace: 'nowrap',
+                paddingRight: '0.15em',
               }}
             >
-              вместе
+              работать вместе
             </span>
           </motion.h2>
 

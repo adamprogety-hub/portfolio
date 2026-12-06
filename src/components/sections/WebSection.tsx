@@ -8,7 +8,6 @@ import WebPreview from '../ui/WebPreview';
 import Lightbox from '../ui/Lightbox';
 
 const webProjectOrder = ['case-04', 'case-05', 'case-06', 'gos-lend', 'asp-cleaning', 'komega-lab'];
-const webProjectScope = 'Дизайн / Копирайтинг / Верстка / Администрирование';
 
 const webProjects = [
   {
@@ -16,10 +15,8 @@ const webProjects = [
     title: 'Зелёный контур',
     description:
       'Премиальный лендинг для компании по обработке земельных участков от клещей, борщевика и вредителей. 10 услуг, интерактивный квиз-калькулятор, секция команды и отзывов, Bento-grid UI, мобильный sticky CTA и SEO-оптимизация под Москву и МО.',
-    stack: ['Next.js', 'React Three Fiber', 'GSAP', 'Tailwind', 'Supabase'],
     url: 'https://portfolio-37do.vercel.app',
     accent: 'var(--accent-lime)',
-    displayUrl: 'portfolio-37do.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/green/${i + 1}.jpg`),
     isPlaceholder: false,
   },
@@ -28,10 +25,8 @@ const webProjects = [
     title: 'Аурачистоты.рф',
     description:
       'Сайт для компании экстренной уборки после смерти, пожара и затопления. Тёмный премиальный дизайн, 6 направлений услуг, протокол работы, блок «дилетанты = угроза» для формирования доверия, форма экстренной связи и Schema.org разметка.',
-    stack: ['Next.js', 'Supabase', 'Framer Motion', 'SSR', 'Tailwind'],
     url: 'https://aura-two-steel-43.vercel.app',
     accent: 'var(--accent-magenta)',
-    displayUrl: 'aura-two-steel-43.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/aura/${i + 1}.jpg`),
     isPlaceholder: false,
   },
@@ -40,10 +35,8 @@ const webProjects = [
     title: 'Комега — 3D-лаборатория',
     description:
       'Веб-лаборатория промышленных контроллеров МЗТА с интерактивным 3D-просмотром. Четыре модели ПЛК на вращающемся подиуме, HMI-дашборды на экранах контроллеров, кинематографические переходы между продуктами и детальные спецификации.',
-    stack: ['Next.js', 'React Three Fiber', 'GSAP', 'Tailwind', 'Vercel'],
     url: 'https://komega.vercel.app',
     accent: 'var(--accent-cyan)',
-    displayUrl: 'komega.vercel.app',
     images: Array.from({length: 4}, (_, i) => `/images/web/komega/${i + 1}.jpg`),
     isPlaceholder: false,
     desktopOnly: true,
@@ -53,10 +46,8 @@ const webProjects = [
     title: 'АЦИнжиниринг: АСУ ТП',
     description:
       'Сайт инжиниринговой компании по программированию ПЛК, сборке шкафов управления и разработке SCADA. Интерактивный конфигуратор помогает собрать параметры объекта, оценить ориентировочную стоимость и подготовить спецификацию.',
-    stack: ['Next.js', 'React', 'UX/UI', 'Tailwind', 'Vercel'],
     url: 'https://asu-tp-original.vercel.app',
     accent: 'var(--accent-lime)',
-    displayUrl: 'asu-tp-original.vercel.app',
     images: Array.from({length: 3}, (_, i) => `/images/web/case-04/${i + 1}.png`),
     isPlaceholder: false,
   },
@@ -65,10 +56,8 @@ const webProjects = [
     title: 'МЗТА Инжиниринг',
     description:
       'Лендинг по модернизации и сборке шкафов автоматики для бизнес-центров. Упакованы инженерные преимущества, компоненты под задачи объекта, сценарии интеграции с BMS и процесс работы с техническим заданием.',
-    stack: ['Next.js', 'React', 'Framer Motion', 'Tailwind', 'Vercel'],
     url: 'https://eng-new-ten.vercel.app',
     accent: 'var(--accent-magenta)',
-    displayUrl: 'eng-new-ten.vercel.app',
     images: Array.from({length: 3}, (_, i) => `/images/web/case-05/${i + 1}.png`),
     isPlaceholder: false,
   },
@@ -77,10 +66,8 @@ const webProjects = [
     title: 'OCF Copilot',
     description:
       'Интерфейс для подключения и диагностики ПЛК, OPC-серверов, IoT-шлюзов и полевых устройств. В продукте объединены управление промышленными узлами, мониторинг соединений и AI-помощник по настройке оборудования.',
-    stack: ['Next.js', 'React', 'AI', 'OPC UA', 'Tailwind'],
     url: 'https://ocf-hub-1.vercel.app',
     accent: 'var(--accent-cyan)',
-    displayUrl: 'ocf-hub-1.vercel.app',
     images: Array.from({length: 3}, (_, i) => `/images/web/case-06/${i + 1}.png`),
     isPlaceholder: false,
     desktopOnly: true,
@@ -166,12 +153,7 @@ export default function WebSection() {
   }, []);
 
   return (
-    <section
-      id="web"
-      style={{
-        borderBottom: '2px solid var(--border)',
-      }}
-    >
+    <section id="web">
       <div className="section-container">
         {/* Section Header */}
         <div
@@ -244,24 +226,51 @@ export default function WebSection() {
               className="brutal-card web-slider-card"
               onMouseEnter={() => setHoveredCard(project.id)}
               onMouseLeave={() => setHoveredCard(null)}
+              style={{ position: 'relative' }}
             >
-              <div className="presentation-card-meta">
-                <span>Web {String(i + 1).padStart(2, '0')}</span>
-                <span style={{ color: project.accent }}>
-                  {project.isPlaceholder ? '[ В работе ]' : '[ Открыть ]'}
-                </span>
+              {/* Minimalist neon ribbons */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  overflow: 'hidden',
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }}
+              >
+                <svg
+                  viewBox="0 0 600 400"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                >
+                  <path
+                    d={
+                      i % 2 === 0
+                        ? 'M -20 360 C 140 260, 280 320, 440 160 C 520 80, 570 40, 620 20'
+                        : 'M -20 40 C 160 150, 260 90, 430 230 C 510 300, 565 340, 620 370'
+                    }
+                    stroke={project.accent}
+                    strokeWidth="20"
+                    strokeLinecap="round"
+                    strokeOpacity="0.18"
+                    style={{ filter: `drop-shadow(0 0 16px ${project.accent})` }}
+                  />
+                  <path
+                    d={
+                      i % 2 === 0
+                        ? 'M 40 380 C 190 240, 320 340, 490 190 C 550 135, 590 95, 620 75'
+                        : 'M 30 -10 C 190 170, 300 60, 470 200 C 540 260, 585 295, 620 320'
+                    }
+                    stroke={project.accent}
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeOpacity="0.11"
+                  />
+                </svg>
               </div>
-
-              <div className="web-slider-preview">
-                <div className="web-slider-browser-bar">
-                  <div style={{ width: 8, height: 8, background: '#FF5F57' }} />
-                  <div style={{ width: 8, height: 8, background: '#FEBC2E' }} />
-                  <div style={{ width: 8, height: 8, background: '#28C840' }} />
-                  <span className="web-slider-url">
-                    {project.displayUrl}
-                  </span>
-                </div>
-
+              <div className="web-slider-preview" style={{ position: 'relative', zIndex: 1 }}>
                 <button
                   type="button"
                   className="web-slider-preview-button"
@@ -290,21 +299,6 @@ export default function WebSection() {
               )}
 
               <p className="web-slider-description">{project.description}</p>
-
-              <div className="web-slider-scope">
-                ◆ {webProjectScope}
-              </div>
-
-              <div className="presentation-tools">
-                {project.stack.map((tech, stackIndex) => (
-                  <span key={tech} style={{ display: 'inline-flex', alignItems: 'center' }}>
-                    <span style={{ color: 'var(--fg)' }}>{tech}</span>
-                    {stackIndex < project.stack.length - 1 && (
-                      <span style={{ color: project.accent, marginLeft: '0.5rem' }}>{'//'}</span>
-                    )}
-                  </span>
-                ))}
-              </div>
 
               {project.url ? (
                 <a

@@ -3,16 +3,6 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
 
-const clients = [
-  'ПАО «Ростелеком»',
-  '«Сколково»',
-  '«Газпром нефть»',
-  '«Северсталь»',
-  '«ЕвроХим»',
-  '«Русский продукт»',
-  '«Калугаоблводоканал»',
-];
-
 export default function Hero() {
   return (
     <section
@@ -32,7 +22,8 @@ export default function Hero() {
         loop
         muted
         playsInline
-        preload="none"
+        preload="metadata"
+        poster="/hero-poster.jpg"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -44,7 +35,7 @@ export default function Hero() {
         }}
       >
         <source src="/hero-bg-mobile.mp4" type="video/mp4" media="(max-width: 768px)" />
-        <source src="/hero-bg.mp4" type="video/mp4" />
+        <source src="/hero-bg-web.mp4" type="video/mp4" />
       </video>
 
       {/* ─── ОВЕРЛЕЙ горизонтальный (тема-адаптивный) ─── */}
@@ -62,7 +53,7 @@ export default function Hero() {
           )`,
         }}
       />
-      {/* ─── ОВЕРЛЕЙ вертикальный — низ (статус-бар) ─── */}
+      {/* ─── ОВЕРЛЕЙ вертикальный — низ ─── */}
       <div
         aria-hidden="true"
         style={{
@@ -110,54 +101,19 @@ export default function Hero() {
               lineHeight: 1.7,
               maxWidth: '420px',
             }}>
-              B2B-коммуникация на стыке инженерного мышления
-              и визуального языка. Работаю с фирстилями клиентов —
-              от презентаций для топ-менеджмента до инвестиционной упаковки.
+              Занимаюсь генеративным дизайном — делаю видео,
+              фотосессии, презентации, сайты и визуальную
+              упаковку под ключ.
             </p>
           </motion.div>
 
-          {/* RIGHT — Клиенты и CTA */}
+          {/* RIGHT — CTA */}
           <motion.div
             className="hero-info-block"
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
           >
-            {/* Клиенты */}
-            <div style={{ width: '100%' }}>
-              <span style={{
-                display: 'block',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.62rem',
-                fontWeight: 700,
-                letterSpacing: '0.15em',
-                color: 'var(--hero-text-label)',
-                marginBottom: '0.7rem',
-                textAlign: 'right',
-              }}>
-                Работал с:
-              </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.35rem' }}>
-                {clients.map((name) => (
-                  <span key={name} style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.62rem',
-                    fontWeight: 500,
-                    color: 'var(--hero-text-sub)',
-                    background: 'var(--hero-tag-bg)',
-                    border: '1px solid var(--hero-tag-border)',
-                    backdropFilter: 'blur(8px)',
-                    WebkitBackdropFilter: 'blur(8px)',
-                    padding: '0.3rem 0.6rem',
-                    whiteSpace: 'nowrap',
-                    lineHeight: 1,
-                  }}>
-                    {name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
             {/* CTA кнопки — равной ширины, ровный ряд */}
             <div className="hero-cta-row">
               <a
@@ -183,42 +139,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ─── СТАТУС-БАР ─── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.45, duration: 0.6 }}
-        style={{
-          position: 'relative', zIndex: 2,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0.875rem var(--section-pad-x)',
-          borderTop: '1px solid var(--hero-divider)',
-          gap: '1rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        {(['© 2026 Илья Хаймин', 'Сайты · Презентации · B2B-коммуникация', 'Листать'] as const).map((text, i) => (
-          <span
-            key={text}
-            className={i === 1 ? 'hide-on-mobile' : ''}
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.62rem',
-              fontWeight: 600,
-              letterSpacing: '0.12em',
-              color: 'var(--hero-text-label)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-            }}
-          >
-            {text}
-            {i === 2 && <ArrowDown size={12} weight="light" aria-hidden="true" />}
-          </span>
-        ))}
-      </motion.div>
     </section>
   );
 }

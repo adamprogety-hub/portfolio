@@ -81,11 +81,13 @@ const skillTooltips: Record<string, string> = {
 function MarqueeRow({
   items,
   direction,
+  divider = false,
   onHoverItem,
   onLeaveItem,
 }: {
   items: string[];
   direction: 'left' | 'right';
+  divider?: boolean;
   onHoverItem: (item: string) => void;
   onLeaveItem: () => void;
 }) {
@@ -96,7 +98,7 @@ function MarqueeRow({
     <div
       style={{
         overflow: 'hidden',
-        borderBottom: '2px solid var(--border)',
+        borderBottom: divider ? '2px solid var(--border)' : undefined,
         padding: '1.5rem 0',
       }}
     >
@@ -190,10 +192,7 @@ export default function Skills() {
         mouseX.set(e.clientX);
         mouseY.set(e.clientY);
       }}
-      style={{
-        borderBottom: '2px solid var(--border)',
-        position: 'relative',
-      }}
+      style={{ position: 'relative' }}
     >
       {/* Dynamic Cursor Tooltip */}
       {hoveredSkill && skillTooltips[hoveredSkill] && (
@@ -230,7 +229,7 @@ export default function Skills() {
 
       {/* Marquee Rows — full-bleed */}
       <div style={{ borderTop: '2px solid var(--border)' }}>
-        <MarqueeRow items={skillsRow1} direction="left" onHoverItem={setHoveredSkill} onLeaveItem={() => setHoveredSkill(null)} />
+        <MarqueeRow items={skillsRow1} direction="left" divider onHoverItem={setHoveredSkill} onLeaveItem={() => setHoveredSkill(null)} />
         <MarqueeRow items={skillsRow2} direction="right" onHoverItem={setHoveredSkill} onLeaveItem={() => setHoveredSkill(null)} />
       </div>
     </section>
