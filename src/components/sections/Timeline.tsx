@@ -238,7 +238,6 @@ export default function Timeline() {
                   onClick={() => handleSelect(idx)}
                   aria-label={`Перейти к слайду ${idx + 1}: ${slide.title}`}
                   className={`slider-dot${isActive ? ' slider-dot--active' : ''}`}
-                  style={{ '--dot-index': idx } as React.CSSProperties}
                 />
               );
             })}

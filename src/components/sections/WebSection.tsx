@@ -335,17 +335,19 @@ export default function WebSection() {
           className="presentations-progress web-slider-progress"
           aria-label="Навигация по Web-кейсам"
         >
-          {webProjects.map((project, index) => (
-            <button
-              key={project.id}
-              type="button"
-              className={`slider-dot${index >= activeIndex && index < activeIndex + visibleCount ? ' slider-dot--active' : ''}`}
-              style={{ '--dot-index': index } as React.CSSProperties}
-              onClick={() => scrollToProject(index)}
-              aria-label={`Перейти к Web-кейсу ${index + 1}`}
-              aria-pressed={index >= activeIndex && index < activeIndex + visibleCount}
-            />
-          ))}
+          {webProjects.slice(0, maxStartIndex + 1).map((project, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                className={`slider-dot${isActive ? ' slider-dot--active' : ''}`}
+                onClick={() => scrollToProject(index)}
+                aria-label={`Перейти к Web-кейсу ${index + 1}`}
+                aria-pressed={isActive}
+              />
+            );
+          })}
         </div>
       </div>
       <Lightbox
