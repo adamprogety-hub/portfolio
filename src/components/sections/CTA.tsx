@@ -1,17 +1,22 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from '@phosphor-icons/react';
+import {
+  TelegramLogo,
+  ChatCircle,
+  EnvelopeSimple,
+  Phone,
+} from '@phosphor-icons/react';
 
 /* ─────────────────────────────────────────────
    Mega CTA — strict modern brutalism style
    ───────────────────────────────────────────── */
 export function MegaCTA() {
   const contacts = [
-    { label: 'Telegram', href: 'https://t.me/asphxdel', accent: 'var(--accent-lime)' },
-    { label: 'Max', href: 'https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8', accent: 'var(--accent-magenta)' },
-    { label: 'Email', href: 'mailto:i@asphxdel.ru', accent: 'var(--accent-cyan)' },
-    { label: '+7 977 266-20-07', href: 'tel:+79772662007', accent: 'var(--accent-orange)' },
+    { label: 'Telegram', href: 'https://t.me/asphxdel', accent: 'var(--accent-lime)', icon: TelegramLogo },
+    { label: 'Max', href: 'https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8', accent: 'var(--accent-magenta)', icon: ChatCircle },
+    { label: 'Email', href: 'mailto:i@asphxdel.ru', accent: 'var(--accent-cyan)', icon: EnvelopeSimple },
+    { label: '+7 977 266-20-07', href: 'tel:+79772662007', accent: 'var(--accent-orange)', icon: Phone },
   ];
 
   const stats = [
@@ -110,7 +115,6 @@ export function MegaCTA() {
                 position: 'relative',
                 display: 'inline-block',
                 marginTop: '0.1rem',
-                whiteSpace: 'nowrap',
                 paddingRight: '0.15em',
               }}
             >
@@ -162,21 +166,37 @@ export function MegaCTA() {
 
           {/* Contacts Row */}
           <div className="mega-grid-row" style={{ borderTop: '2px solid var(--border)' }}>
-            {contacts.map((contact) => (
-              <a
-                key={contact.label}
-                href={contact.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mega-grid-link"
-                style={{
-                  '--hover-accent': contact.accent,
-                } as React.CSSProperties}
-              >
-                {contact.label}
-                <ArrowUpRight size={20} weight="light" className="arrow-icon" aria-hidden="true" />
-              </a>
-            ))}
+            {contacts.map((contact) => {
+              const Icon = contact.icon;
+              return (
+                <a
+                  key={contact.label}
+                  href={contact.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mega-grid-link"
+                  style={{
+                    '--hover-accent': contact.accent,
+                  } as React.CSSProperties}
+                >
+                  <span>{contact.label}</span>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icon size={18} weight="fill" aria-hidden="true" />
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </motion.div>
       </div>

@@ -1,7 +1,12 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDown, ArrowRight, List, X } from '@phosphor-icons/react';
+import {
+  TelegramLogo,
+  ChatCircle,
+  EnvelopeSimple,
+  Phone,
+} from '@phosphor-icons/react';
 import { useState, useEffect } from 'react';
 
 const navLinks = [
@@ -62,16 +67,19 @@ export default function Header() {
             flexShrink: 0,
           }}
         >
-          <span>Портфолио</span>
+          <span>
+            П<span className="hide-on-mobile">ортфолио</span>
+          </span>
           <span style={{ color: 'var(--border)', fontWeight: 400 }}>/</span>
-          <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>Дизайнер</span>
+          <span style={{ color: 'var(--fg-muted)', fontWeight: 500 }}>
+            Д<span className="hide-on-mobile">изайнер</span>
+          </span>
         </a>
 
         {/* CENTER: Minimalist neon ribbon logo */}
         <a
           href="#hero"
           aria-label="Наверх"
-          className="hide-on-mobile"
           style={{
             position: 'absolute',
             left: '50%',
@@ -136,30 +144,61 @@ export default function Header() {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
             style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              background: 'none',
-              border: '1px solid var(--border)',
+              width: '34px',
+              height: '34px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: 'none',
               color: 'var(--fg)',
-              padding: '0.3rem 0.75rem',
               cursor: 'pointer',
-              letterSpacing: '0.08em',
               display: 'none',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            {isMobileMenuOpen ? (
-              <X size={20} weight="light" aria-hidden="true" />
-            ) : (
-              <List size={20} weight="light" aria-hidden="true" />
-            )}
+            {(() => {
+              const dots = [
+                { cx: 4, cy: 4, ox: 4, oy: 4 },
+                { cx: 10, cy: 4, ox: 7, oy: 7 },
+                { cx: 16, cy: 4, ox: 16, oy: 4 },
+                { cx: 4, cy: 10, ox: 7, oy: 13 },
+                { cx: 10, cy: 10, ox: 10, oy: 10 },
+                { cx: 16, cy: 10, ox: 13, oy: 7 },
+                { cx: 4, cy: 16, ox: 4, oy: 16 },
+                { cx: 10, cy: 16, ox: 13, oy: 13 },
+                { cx: 16, cy: 16, ox: 16, oy: 16 },
+              ];
+              return (
+                <motion.svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
+                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {dots.map((d, idx) => (
+                    <motion.circle
+                      key={idx}
+                      r={1.55}
+                      animate={{
+                        cx: isMobileMenuOpen ? d.ox : d.cx,
+                        cy: isMobileMenuOpen ? d.oy : d.cy,
+                      }}
+                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                  ))}
+                </motion.svg>
+              );
+            })()}
           </button>
         </div>
 
         <style>{`
           @media (max-width: 768px) {
             .header-nav, .header-cta { display: none !important; }
-            .header-mobile-toggle { display: block !important; }
+            .header-mobile-toggle { display: inline-flex !important; }
           }
         `}</style>
       </motion.header>
@@ -180,7 +219,8 @@ export default function Header() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              alignItems: 'flex-start',
+              alignItems: 'center',
+              textAlign: 'center',
               gap: '0.5rem',
               padding: 'var(--section-pad-x)',
               paddingTop: '100px',
@@ -221,43 +261,35 @@ export default function Header() {
               transition={{ delay: 0.5, duration: 0.4 }}
               style={{
                 display: 'flex',
+                justifyContent: 'center',
                 gap: '0.75rem',
                 flexWrap: 'wrap',
                 marginTop: '2.5rem',
                 borderTop: '1px solid var(--border)',
                 paddingTop: '2rem',
-                width: '100%',
+                width: '220px',
               }}
             >
               {[
-                { label: 'Telegram',  url: 'https://t.me/asphxdel' },
-                { label: 'Mail',      url: 'mailto:i@asphxdel.ru' },
-                { label: 'Телефон',   url: 'tel:+79772662007' },
-              ].map((c) => (
-                <a
-                  key={c.label}
-                  href={c.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    color: 'var(--fg-muted)',
-                    textDecoration: 'none',
-                    letterSpacing: '0.08em',
-                    transition: 'color 0.15s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--fg)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--fg-muted)')}
-                >
-                  {c.label}
-                  <ArrowRight size={16} weight="light" aria-hidden="true" />
-                </a>
-              ))}
+                { label: 'Telegram', url: 'https://t.me/asphxdel', icon: TelegramLogo },
+                { label: 'Max', url: 'https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8', icon: ChatCircle },
+                { label: 'Email', url: 'mailto:i@asphxdel.ru', icon: EnvelopeSimple },
+                { label: 'Телефон', url: 'tel:+79772662007', icon: Phone },
+              ].map((c) => {
+                const Icon = c.icon;
+                return (
+                  <a
+                    key={c.label}
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={c.label}
+                    className="presentations-nav-button"
+                  >
+                    <Icon size={18} weight="fill" aria-hidden="true" />
+                  </a>
+                );
+              })}
             </motion.div>
           </motion.div>
         )}

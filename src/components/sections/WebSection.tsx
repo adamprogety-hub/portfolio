@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Globe, Images } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import WebPreview from '../ui/WebPreview';
@@ -301,15 +301,27 @@ export default function WebSection() {
               <p className="web-slider-description">{project.description}</p>
 
               {project.url ? (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="brutal-btn web-slider-link"
-                >
-                  Открыть сайт
-                  <ArrowUpRight size={16} weight="light" aria-hidden="true" />
-                </a>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Открыть сайт «${project.title}»`}
+                    title="Открыть сайт"
+                    className="presentations-nav-button"
+                  >
+                    <Globe size={18} weight="fill" aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(project)}
+                    aria-label={`Открыть скриншоты «${project.title}»`}
+                    title="Смотреть скриншоты"
+                    className="presentations-nav-button"
+                  >
+                    <Images size={18} weight="fill" aria-hidden="true" />
+                  </button>
+                </div>
               ) : (
                 <span className="presentation-placeholder-note web-slider-link">
                   [ Материалы готовятся ]
@@ -327,7 +339,8 @@ export default function WebSection() {
             <button
               key={project.id}
               type="button"
-              className={index >= activeIndex && index < activeIndex + visibleCount ? 'is-active' : ''}
+              className={`slider-dot${index >= activeIndex && index < activeIndex + visibleCount ? ' slider-dot--active' : ''}`}
+              style={{ '--dot-index': index } as React.CSSProperties}
               onClick={() => scrollToProject(index)}
               aria-label={`Перейти к Web-кейсу ${index + 1}`}
               aria-pressed={index >= activeIndex && index < activeIndex + visibleCount}

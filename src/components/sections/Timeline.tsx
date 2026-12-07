@@ -95,7 +95,7 @@ export default function Timeline() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-end',
-            marginBottom: '4rem',
+            marginBottom: '1.5rem',
             gap: '1rem',
             flexWrap: 'wrap',
           }}
@@ -129,7 +129,7 @@ export default function Timeline() {
         </div>
 
         {/* Slider */}
-        <div style={{ position: 'relative', paddingTop: '2.5rem' }}>
+        <div style={{ position: 'relative', paddingTop: '0.5rem' }}>
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={item.title}
@@ -141,28 +141,9 @@ export default function Timeline() {
               style={{ position: 'relative' }}
             >
               {/* Card */}
-              <div
-                className="brutal-card"
-                style={{
-                  padding: '2rem',
-                  cursor: 'default',
-                  position: 'relative',
-                  overflow: 'visible',
-                  minHeight: '260px',
-                }}
-              >
+              <div className="brutal-card experience-slide-card">
                 {/* Minimalist neon ribbons under the photo */}
-                <div
-                  className="hide-on-mobile"
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    overflow: 'hidden',
-                    pointerEvents: 'none',
-                    zIndex: 0,
-                  }}
-                >
+                <div className="experience-slide-ribbons" aria-hidden="true">
                   <svg
                     viewBox="0 0 900 260"
                     fill="none"
@@ -201,7 +182,7 @@ export default function Timeline() {
                   </svg>
                 </div>
 
-                <div style={{ position: 'relative', zIndex: 1, maxWidth: item.image ? 'calc(100% - 340px)' : '100%' }}>
+                <div className="experience-slide-text">
                   {/* Title */}
                   <h3
                     style={{
@@ -233,18 +214,7 @@ export default function Timeline() {
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="hide-on-mobile"
-                    style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      right: '5.5rem',
-                      height: '320px',
-                      width: 'auto',
-                      objectFit: 'contain',
-                      pointerEvents: 'none',
-                      userSelect: 'none',
-                      zIndex: 1,
-                    }}
+                    className="experience-slide-image"
                   />
                 )}
               </div>
@@ -267,15 +237,8 @@ export default function Timeline() {
                   key={slide.title}
                   onClick={() => handleSelect(idx)}
                   aria-label={`Перейти к слайду ${idx + 1}: ${slide.title}`}
-                  style={{
-                    width: isActive ? '2.5rem' : '0.75rem',
-                    height: '6px',
-                    background: isActive ? slide.accent : 'var(--border)',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    transition: 'all 0.25s ease',
-                  }}
+                  className={`slider-dot${isActive ? ' slider-dot--active' : ''}`}
+                  style={{ '--dot-index': idx } as React.CSSProperties}
                 />
               );
             })}

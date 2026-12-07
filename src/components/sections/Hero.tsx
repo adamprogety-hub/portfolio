@@ -119,19 +119,39 @@ export default function Hero() {
               <a
                 href="#presentations"
                 className="hero-btn hero-btn--primary"
+                style={{ position: 'relative', justifyContent: 'center', borderRadius: '10px' }}
               >
                 <span>Смотреть кейсы</span>
-                <ArrowDown size={14} weight="light" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    right: '1.25rem',
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: '#0a0a0a',
+                  }}
+                />
               </a>
 
               <a
-                href="https://t.me/asphxdel"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#contact"
                 className="hero-btn hero-btn--ghost"
+                style={{ position: 'relative', justifyContent: 'center', borderRadius: '10px' }}
               >
-                <span>Telegram</span>
-                <ArrowUpRight size={14} weight="light" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '1.25rem',
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: '#ffffff',
+                  }}
+                />
+                <span>Контакты</span>
               </a>
             </div>
           </motion.div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Images } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import SlidePreview from '../ui/SlidePreview';
 import Lightbox from '../ui/Lightbox';
@@ -354,6 +354,23 @@ export default function Presentations() {
                 }}
                 dangerouslySetInnerHTML={{ __html: project.description }}
               />
+
+              {!project.isPlaceholder && (
+                <div style={{ display: 'flex', justifyContent: 'center', width: '100%', position: 'relative', zIndex: 1 }}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveProject(project);
+                    }}
+                    aria-label={`Открыть скриншоты «${project.title}»`}
+                    title="Смотреть скриншоты"
+                    className="presentations-nav-button"
+                  >
+                    <Images size={18} weight="fill" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </motion.article>
           ))}
         </div>
@@ -363,7 +380,8 @@ export default function Presentations() {
             <button
               key={project.id}
               type="button"
-              className={index >= activeIndex && index < activeIndex + visibleCount ? 'is-active' : ''}
+              className={`slider-dot${index >= activeIndex && index < activeIndex + visibleCount ? ' slider-dot--active' : ''}`}
+              style={{ '--dot-index': index } as React.CSSProperties}
               onClick={() => scrollToProject(index)}
               aria-label={`Перейти к кейсу ${index + 1}`}
               aria-pressed={index >= activeIndex && index < activeIndex + visibleCount}

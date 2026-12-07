@@ -790,6 +790,59 @@ body {
   }
 }
 
+@keyframes dot-wave {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+.presentations-progress {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.slider-dot {
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  flex: 0 0 auto !important;
+  border-radius: 999px !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.3) !important;
+  animation: dot-wave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--dot-index, 0) * 0.18s);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+}
+
+.slider-dot--active {
+  width: 28px !important;
+  height: 6px !important;
+  min-width: 28px !important;
+  flex: 0 0 auto !important;
+  border-radius: 999px !important;
+  opacity: 1 !important;
+  background-image: linear-gradient(
+    120deg,
+    #b7f300,
+    #00f0ff,
+    #ff00aa,
+    #ff6b00,
+    #b7f300
+  ) !important;
+  background-color: #b7f300 !important;
+  background-size: 300% 300% !important;
+  animation: neon-flow 2.4s ease infinite !important;
+}
+
 .presentations-nav-button {
   position: relative;
   width: 42px;
@@ -797,7 +850,8 @@ body {
   display: grid;
   place-items: center;
   border: 1px solid transparent;
-  background: transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 1rem;
@@ -1060,5 +1114,75 @@ body.hide-cursor * {
   to {
     visibility: hidden;
     pointer-events: none;
+  }
+}
+
+/* Experience Slider Responsive */
+.experience-slide-card {
+  padding: 2rem;
+  cursor: default;
+  position: relative;
+  overflow: visible;
+  min-height: 260px;
+}
+
+.experience-slide-ribbons {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.experience-slide-text {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 340px);
+}
+
+.experience-slide-image {
+  position: absolute;
+  bottom: 0;
+  right: 5.5rem;
+  height: 320px;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .text-section-title,
+  .mega-cta-headline {
+    font-size: clamp(1.8rem, 7.5vw, 2.5rem) !important;
+  }
+
+  .experience-slide-card {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 1.5rem 1.5rem 0 1.5rem !important;
+    gap: 1.25rem !important;
+    min-height: auto !important;
+  }
+
+  .experience-slide-ribbons {
+    inset: 0 !important;
+    z-index: 0 !important;
+  }
+
+  .experience-slide-text {
+    max-width: 100% !important;
+    z-index: 2 !important;
+  }
+
+  .experience-slide-image {
+    position: relative !important;
+    bottom: auto !important;
+    right: auto !important;
+    height: 210px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    z-index: 2 !important;
   }
 }

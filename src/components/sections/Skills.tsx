@@ -2,6 +2,63 @@
 
 import { useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
+import {
+  FigmaLogo,
+  PresentationChart,
+  Image as ImageIcon,
+  PenNib,
+  BookOpenText,
+  Sparkle,
+  FilmStrip,
+  VideoCamera,
+  Robot,
+  Brain,
+  Notebook,
+  Code,
+  MagicWand,
+  Layout,
+  ChartBar,
+  Graph,
+  Compass,
+  TreeStructure,
+  Globe,
+  PlayCircle,
+  Users,
+  GraduationCap,
+} from '@phosphor-icons/react';
+
+const skillIcons: Record<string, React.ComponentType<{ size?: number; weight?: 'fill'; 'aria-hidden'?: boolean }>> = {
+  'Figma': FigmaLogo,
+  'MS PowerPoint': PresentationChart,
+  'Adobe Photoshop': ImageIcon,
+  'Adobe Illustrator': PenNib,
+  'Adobe InDesign': BookOpenText,
+  'Midjourney': Sparkle,
+  'Kandinsky': MagicWand,
+  'Stable Diffusion': Sparkle,
+  'Runway': FilmStrip,
+  'Luma': VideoCamera,
+  'Claude': Brain,
+  'ChatGPT': Robot,
+  'NotebookLM': Notebook,
+  'Google AI Studio': Code,
+  'NanoBanana': MagicWand,
+  'Дизайн презентаций': PresentationChart,
+  'Коммуникационный дизайн': Compass,
+  'Бизнес-презентации': ChartBar,
+  'Инвестиционные презентации': Graph,
+  'Тендерные материалы': BookOpenText,
+  'Визуальная коммуникация': Layout,
+  'Визуализация данных': ChartBar,
+  'Инфографика': Graph,
+  'Арт-дирекшен': Sparkle,
+  'Структурирование информации': TreeStructure,
+  'Веб-дизайн': Globe,
+  'Анимация презентаций': PlayCircle,
+  'Видео для презентаций': VideoCamera,
+  'Анализ целевой аудитории': Users,
+  'Мастер-классы': GraduationCap,
+};
 
 // Row 1 — инструменты (софт + AI)
 const skillsRow1 = [
@@ -141,7 +198,34 @@ function MarqueeRow({
               onLeaveItem();
             }}
           >
-            {skill}
+            {(() => {
+              const Icon = skillIcons[skill] || Sparkle;
+              return (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.6rem',
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '6px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icon size={14} weight="fill" aria-hidden={true} />
+                  </span>
+                  <span>{skill}</span>
+                </span>
+              );
+            })()}
           </span>
         ))}
       </div>
