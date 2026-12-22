@@ -17,12 +17,12 @@ export default function ScrollProgress() {
         top: 0,
         left: 0,
         right: 0,
-        height: '4px',
-        background: 'var(--accent-cyan)',
+        height: '2px',
+        background: '#FF430A',
         transformOrigin: '0%',
         scaleX,
-        zIndex: 9999, // Stay above absolutely everything
-        boxShadow: '0 0 10px var(--accent-cyan)', // Slight glow
+        zIndex: 9999,
+        opacity: 0.9,
       }}
     />
   );

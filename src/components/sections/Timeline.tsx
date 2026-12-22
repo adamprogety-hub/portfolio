@@ -100,7 +100,7 @@ export default function Timeline() {
             flexWrap: 'wrap',
           }}
         >
-          <h2 className="text-section-title">Чем я занимался</h2>
+          <h2 className="sg-h2" style={{ color: '#FFFFFF' }}>Чем я занимался</h2>
 
           <div className="presentations-controls">
             <div className="presentations-control-row">

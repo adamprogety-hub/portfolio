@@ -1,360 +1,278 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Globe, Images } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Globe, Images } from '@phosphor-icons/react';
+import ShaderGradientCanvas from '../ui/ShaderGradientCanvas';
+import MonochromeCaseModal, { type MonoSlide } from '../ui/MonochromeCaseModal';
+import { useOrbSync } from '../ui/OrbChoreography';
 
-import WebPreview from '../ui/WebPreview';
-import Lightbox from '../ui/Lightbox';
+interface WebCase {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  url: string;
+  tag: string;
+  c1: string;
+  c2: string;
+  c3: string;
+}
 
-const webProjectOrder = ['case-04', 'case-05', 'case-06', 'gos-lend', 'asp-cleaning', 'komega-lab'];
-
-const webProjects = [
-  {
-    id: 'gos-lend',
-    title: 'Зелёный контур',
-    description:
-      'Премиальный лендинг для компании по обработке земельных участков от клещей, борщевика и вредителей. 10 услуг, интерактивный квиз-калькулятор, секция команды и отзывов, Bento-grid UI, мобильный sticky CTA и SEO-оптимизация под Москву и МО.',
-    url: 'https://portfolio-37do.vercel.app',
-    accent: 'var(--accent-lime)',
-    images: Array.from({length: 4}, (_, i) => `/images/web/green/${i + 1}.jpg`),
-    isPlaceholder: false,
-  },
-  {
-    id: 'asp-cleaning',
-    title: 'Аурачистоты.рф',
-    description:
-      'Сайт для компании экстренной уборки после смерти, пожара и затопления. Тёмный премиальный дизайн, 6 направлений услуг, протокол работы, блок «дилетанты = угроза» для формирования доверия, форма экстренной связи и Schema.org разметка.',
-    url: 'https://aura-two-steel-43.vercel.app',
-    accent: 'var(--accent-magenta)',
-    images: Array.from({length: 4}, (_, i) => `/images/web/aura/${i + 1}.jpg`),
-    isPlaceholder: false,
-  },
-  {
-    id: 'komega-lab',
-    title: 'Комега — 3D-лаборатория',
-    description:
-      'Веб-лаборатория промышленных контроллеров МЗТА с интерактивным 3D-просмотром. Четыре модели ПЛК на вращающемся подиуме, HMI-дашборды на экранах контроллеров, кинематографические переходы между продуктами и детальные спецификации.',
-    url: 'https://komega.vercel.app',
-    accent: 'var(--accent-cyan)',
-    images: Array.from({length: 4}, (_, i) => `/images/web/komega/${i + 1}.jpg`),
-    isPlaceholder: false,
-    desktopOnly: true,
-  },
+const webProjects: WebCase[] = [
   {
     id: 'case-04',
+    index: '01',
     title: 'АЦИнжиниринг: АСУ ТП',
-    description:
-      'Сайт инжиниринговой компании по программированию ПЛК, сборке шкафов управления и разработке SCADA. Интерактивный конфигуратор помогает собрать параметры объекта, оценить ориентировочную стоимость и подготовить спецификацию.',
+    description: 'Сайт инжиниринговой компании по программированию ПЛК, сборке шкафов управления и SCADA с интерактивным конфигуратором.',
     url: 'https://asu-tp-original.vercel.app',
-    accent: 'var(--accent-lime)',
-    images: Array.from({length: 3}, (_, i) => `/images/web/case-04/${i + 1}.png`),
-    isPlaceholder: false,
+    tag: 'Конфигуратор',
+    c1: '#00A8E8',
+    c2: '#56FFCC',
+    c3: '#0D1E5A',
   },
   {
     id: 'case-05',
+    index: '02',
     title: 'МЗТА Инжиниринг',
-    description:
-      'Лендинг по модернизации и сборке шкафов автоматики для бизнес-центров. Упакованы инженерные преимущества, компоненты под задачи объекта, сценарии интеграции с BMS и процесс работы с техническим заданием.',
+    description: 'Лендинг по модернизации и сборке шкафов автоматики для бизнес-центров и сценарии интеграции с BMS.',
     url: 'https://eng-new-ten.vercel.app',
-    accent: 'var(--accent-magenta)',
-    images: Array.from({length: 3}, (_, i) => `/images/web/case-05/${i + 1}.png`),
-    isPlaceholder: false,
+    tag: 'B2B Лендинг',
+    c1: '#FF430A',
+    c2: '#FF90A8',
+    c3: '#260B05',
   },
   {
     id: 'case-06',
+    index: '03',
     title: 'OCF Copilot',
-    description:
-      'Интерфейс для подключения и диагностики ПЛК, OPC-серверов, IoT-шлюзов и полевых устройств. В продукте объединены управление промышленными узлами, мониторинг соединений и AI-помощник по настройке оборудования.',
+    description: 'Интерфейс для подключения и диагностики ПЛК, OPC-серверов, IoT-шлюзов и AI-помощник настройки оборудования.',
     url: 'https://ocf-hub-1.vercel.app',
-    accent: 'var(--accent-cyan)',
-    images: Array.from({length: 3}, (_, i) => `/images/web/case-06/${i + 1}.png`),
-    isPlaceholder: false,
-    desktopOnly: true,
+    tag: 'AI Интерфейс',
+    c1: '#3B82F6',
+    c2: '#93C5FD',
+    c3: '#0A1738',
   },
-].sort((a, b) => webProjectOrder.indexOf(a.id) - webProjectOrder.indexOf(b.id));
+  {
+    id: 'gos-lend',
+    index: '04',
+    title: 'Зелёный контур',
+    description: 'Премиальный лендинг с интерактивным квиз-калькулятором, Bento UI и SEO-оптимизацией под Москву и МО.',
+    url: 'https://portfolio-37do.vercel.app',
+    tag: 'Bento UI',
+    c1: '#10B981',
+    c2: '#A7F3D0',
+    c3: '#06261E',
+  },
+  {
+    id: 'asp-cleaning',
+    index: '05',
+    title: 'Аурачистоты.рф',
+    description: 'Тёмный премиальный сайт экстренной уборки: 6 направлений, протокол работы, форма связи и Schema.org.',
+    url: 'https://aura-two-steel-43.vercel.app',
+    tag: 'Конверсия',
+    c1: '#7C3AED',
+    c2: '#F472B6',
+    c3: '#1B0B36',
+  },
+  {
+    id: 'komega-lab',
+    index: '06',
+    title: 'Комега — 3D-лаборатория',
+    description: 'Веб-лаборатория промышленных контроллеров МЗТА с интерактивным 3D-просмотром и HMI-дашбордами.',
+    url: 'https://komega.vercel.app',
+    tag: 'WebGL · 3D',
+    c1: '#6366F1',
+    c2: '#38BDF8',
+    c3: '#0F1336',
+  },
+];
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 50 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.15,
-      duration: 0.7,
-      ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-    },
-  }),
-};
+function buildWebSlides(p: WebCase): MonoSlide[] {
+  return [
+    { bg: p.c1, fg: '#FFFFFF', label: `${p.index} · ${p.title}`, note: p.description },
+    { bg: p.c3, fg: '#FFFFFF', label: 'Интерактив и адаптив', note: 'Монохромная заглушка — обновлённые скриншоты сайта добавим позже.' },
+  ];
+}
 
 export default function WebSection() {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [activeProject, setActiveProject] = useState<(typeof webProjects)[number] | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(2);
-  const [visibleSlots, setVisibleSlots] = useState(2.5);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const scrollFrameRef = useRef<number | null>(null);
-  const maxStartIndex = Math.ceil(webProjects.length - visibleSlots);
-  const visibleRangeLabel = visibleCount === 1
-    ? String(activeIndex + 1).padStart(2, '0')
-    : `${String(activeIndex + 1).padStart(2, '0')}—${String(Math.min(activeIndex + visibleCount, webProjects.length)).padStart(2, '0')}`;
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [modalProject, setModalProject] = useState<WebCase | null>(null);
+  const { setActiveSectionColors } = useOrbSync();
 
-  const scrollToProject = (index: number) => {
-    const nextIndex = Math.max(0, Math.min(index, maxStartIndex));
-    const track = trackRef.current;
-    const card = track?.querySelector<HTMLElement>(`[data-web-index="${nextIndex}"]`);
-    const firstCard = track?.querySelector<HTMLElement>('[data-web-index="0"]');
+  const current = webProjects[activeIdx];
 
-    if (!track || !card) return;
-    track.scrollTo({
-      left: card.offsetLeft - (firstCard?.offsetLeft ?? 0),
-      behavior: 'smooth',
-    });
-    setActiveIndex(nextIndex);
+  const handleSelect = (idx: number) => {
+    setActiveIdx(idx);
+    const p = webProjects[idx];
+    setActiveSectionColors([p.c1, p.c2, p.c3]);
   };
-
-  const updateActiveProject = () => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
-
-    scrollFrameRef.current = requestAnimationFrame(() => {
-      const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-web-index]'));
-      const cardStep = cards.length > 1
-        ? cards[1].offsetLeft - cards[0].offsetLeft
-        : cards[0]?.offsetWidth ?? 1;
-      const nextIndex = Math.min(Math.round(track.scrollLeft / cardStep), maxStartIndex);
-
-      setActiveIndex(nextIndex);
-    });
-  };
-
-  useEffect(() => {
-    const syncSliderLayout = () => {
-      const width = window.innerWidth;
-      const [nextVisibleSlots, nextVisibleCount] = width > 768
-        ? [2.5, 2]
-        : [1.5, 1];
-
-      setVisibleSlots(nextVisibleSlots);
-      setVisibleCount(nextVisibleCount);
-      setActiveIndex((index) => Math.min(index, Math.ceil(webProjects.length - nextVisibleSlots)));
-    };
-
-    syncSliderLayout();
-    window.addEventListener('resize', syncSliderLayout);
-
-    return () => {
-      window.removeEventListener('resize', syncSliderLayout);
-      if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
-    };
-  }, []);
 
   return (
-    <section id="web">
-      <div className="section-container">
-        {/* Section Header */}
+    <section id="web" className="sg-section-dark">
+      <div className="sg-container">
+        <div style={{ textAlign: 'center', marginBottom: '44px' }}>
+          <span className="sg-mono-code" style={{ color: '#FF430A', display: 'block', marginBottom: '12px' }}>
+            02 · ВЕБ И ИНТЕРФЕЙСЫ
+          </span>
+          <h2 className="sg-h2" style={{ color: '#FFFFFF' }}>
+            Живые сайты и 3D-интерфейсы
+          </h2>
+        </div>
+
+        {/* FLOATING FROSTED GLASS SPOTLIGHT OVER TRAVELING ORB */}
         <div
+          className="sg-glass-stage"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: '3rem',
-            gap: '1rem',
-            flexWrap: 'wrap',
+            padding: 'clamp(1.5rem, 3.5vw, 3rem)',
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)',
+            gap: 'clamp(1.75rem, 4vw, 3.5rem)',
+            alignItems: 'center',
           }}
         >
-          <h2 className="text-section-title">Веб</h2>
-          <div className="presentations-controls">
-            <div className="presentations-control-row">
-              <div className="presentations-counter" aria-live="polite" aria-atomic="true">
-                <strong>{visibleRangeLabel}</strong>
-                <span>/ {String(webProjects.length).padStart(2, '0')}</span>
+          {/* Left: Clean Poetic Info */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <span className="sg-mono-code" style={{ color: 'rgba(255,255,255,0.55)' }}>
+              {current.index} / 06 · {current.tag}
+            </span>
+            <h3
+              style={{
+                fontFamily: 'var(--font-lora), Lora, serif',
+                fontWeight: 400,
+                fontSize: 'clamp(1.8rem, 3.2vw, 2.7rem)',
+                lineHeight: 1.12,
+                color: '#FFFFFF',
+                margin: 0,
+              }}
+            >
+              {current.title}
+            </h3>
+            <p className="sg-lead" style={{ color: '#B3B3B3' }}>
+              {current.description}
+            </p>
+
+            <div className="sg-btn-row">
+              <a
+                href={current.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sg-btn-orange"
+              >
+                <Globe size={17} weight="fill" />
+                <span>Открыть сайт →</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setModalProject(current)}
+                className="sg-btn-dark"
+              >
+                <Images size={17} weight="fill" />
+                <span>Скрины</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right: Luminous Grainy WebGL Preview Card */}
+          <div
+            onClick={() => setModalProject(current)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setModalProject(current);
+              }
+            }}
+            style={{
+              position: 'relative',
+              aspectRatio: '16 / 10',
+              borderRadius: '18px',
+              overflow: 'hidden',
+              cursor: 'pointer',
+              border: '1px solid rgba(255,255,255,0.12)',
+            }}
+          >
+            <ShaderGradientCanvas
+              color1={current.c1}
+              color2={current.c2}
+              color3={current.c3}
+              grain={0.14}
+              speed={0.85}
+            />
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                height: '100%',
+                padding: '22px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                background: 'linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.4) 100%)',
+              }}
+            >
+              <span className="sg-mono-code" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                {current.url.replace('https://', '')}
+              </span>
+              <div style={{ fontFamily: 'var(--font-lora), Lora, serif', fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', color: '#FFFFFF' }}>
+                {current.index} · {current.tag}
               </div>
-              <button
-                type="button"
-                className="presentations-nav-button"
-                onClick={() => scrollToProject(activeIndex - 1)}
-                disabled={activeIndex === 0}
-                aria-label="Предыдущий Web-кейс"
-              >
-                <ArrowLeft size={18} weight="light" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="presentations-nav-button"
-                onClick={() => scrollToProject(activeIndex + 1)}
-                disabled={activeIndex >= maxStartIndex}
-                aria-label="Следующий Web-кейс"
-              >
-                <ArrowRight size={18} weight="light" aria-hidden="true" />
-              </button>
             </div>
           </div>
         </div>
 
+        {/* SLEEK HORIZONTAL FROSTED PILL SELECTOR */}
         <div
-          ref={trackRef}
-          className="presentations-slider-track web-slider-track"
-          onScroll={updateActiveProject}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') {
-              event.preventDefault();
-              scrollToProject(activeIndex - 1);
-            }
-            if (event.key === 'ArrowRight') {
-              event.preventDefault();
-              scrollToProject(activeIndex + 1);
-            }
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+            gap: '10px',
+            marginTop: '24px',
           }}
-          role="region"
-          aria-roledescription="карусель"
-          aria-label="Интерактивные Web-кейсы"
-          tabIndex={0}
         >
-          {webProjects.map((project, i) => (
-            <motion.article
-              key={project.id}
-              data-web-index={i}
-              custom={i}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-50px' }}
-              variants={cardVariants}
-              className="brutal-card web-slider-card"
-              onMouseEnter={() => setHoveredCard(project.id)}
-              onMouseLeave={() => setHoveredCard(null)}
-              style={{ position: 'relative' }}
-            >
-              {/* Minimalist neon ribbons */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  overflow: 'hidden',
-                  pointerEvents: 'none',
-                  zIndex: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 600 400"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                >
-                  <path
-                    d={
-                      i % 2 === 0
-                        ? 'M -20 360 C 140 260, 280 320, 440 160 C 520 80, 570 40, 620 20'
-                        : 'M -20 40 C 160 150, 260 90, 430 230 C 510 300, 565 340, 620 370'
-                    }
-                    stroke={project.accent}
-                    strokeWidth="20"
-                    strokeLinecap="round"
-                    strokeOpacity="0.18"
-                    style={{ filter: `drop-shadow(0 0 16px ${project.accent})` }}
-                  />
-                  <path
-                    d={
-                      i % 2 === 0
-                        ? 'M 40 380 C 190 240, 320 340, 490 190 C 550 135, 590 95, 620 75'
-                        : 'M 30 -10 C 190 170, 300 60, 470 200 C 540 260, 585 295, 620 320'
-                    }
-                    stroke={project.accent}
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeOpacity="0.11"
-                  />
-                </svg>
-              </div>
-              <div className="web-slider-preview" style={{ position: 'relative', zIndex: 1 }}>
-                <button
-                  type="button"
-                  className="web-slider-preview-button"
-                  onClick={() => {
-                    if (!project.isPlaceholder) setActiveProject(project);
-                  }}
-                  disabled={project.isPlaceholder}
-                  aria-label={project.isPlaceholder
-                    ? `Материалы проекта «${project.title}» готовятся`
-                    : `Открыть галерею проекта «${project.title}»`}
-                >
-                  <WebPreview
-                    isHovered={hoveredCard === project.id}
-                    accent={project.accent}
-                    images={project.images}
-                  />
-                </button>
-              </div>
-
-              <h3 className="web-slider-title">{project.title}</h3>
-
-              {project.desktopOnly && (
-                <div className="web-slider-platform-note">
-                  Версия только для десктопа
-                </div>
-              )}
-
-              <p className="web-slider-description">{project.description}</p>
-
-              {project.url ? (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Открыть сайт «${project.title}»`}
-                    title="Открыть сайт"
-                    className="presentations-nav-button"
-                  >
-                    <Globe size={18} weight="fill" aria-hidden="true" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(project)}
-                    aria-label={`Открыть скриншоты «${project.title}»`}
-                    title="Смотреть скриншоты"
-                    className="presentations-nav-button"
-                  >
-                    <Images size={18} weight="fill" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : (
-                <span className="presentation-placeholder-note web-slider-link">
-                  [ Материалы готовятся ]
-                </span>
-              )}
-            </motion.article>
-          ))}
-        </div>
-
-        <div
-          className="presentations-progress web-slider-progress"
-          aria-label="Навигация по Web-кейсам"
-        >
-          {webProjects.slice(0, maxStartIndex + 1).map((project, index) => {
-            const isActive = index === activeIndex;
+          {webProjects.map((p, idx) => {
+            const isActive = idx === activeIdx;
             return (
               <button
-                key={project.id}
+                key={p.id}
                 type="button"
-                className={`slider-dot${isActive ? ' slider-dot--active' : ''}`}
-                onClick={() => scrollToProject(index)}
-                aria-label={`Перейти к Web-кейсу ${index + 1}`}
-                aria-pressed={isActive}
-              />
+                onClick={() => handleSelect(idx)}
+                style={{
+                  padding: '10px 18px',
+                  borderRadius: '13px',
+                  border: isActive ? '1px solid #FF430A' : '1px solid rgba(255,255,255,0.1)',
+                  background: isActive ? 'rgba(255, 67, 10, 0.16)' : 'rgba(255,255,255,0.04)',
+                  color: isActive ? '#FFFFFF' : '#999999',
+                  fontFamily: 'var(--sg-sans)',
+                  fontSize: '0.82rem',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  backdropFilter: 'blur(10px)',
+                }}
+              >
+                <span style={{ opacity: 0.5, marginRight: '6px' }}>{p.index}</span>
+                {p.title.split(':')[0].split('—')[0].trim()}
+              </button>
             );
           })}
         </div>
+
+        <style>{`
+          @media (max-width: 900px) {
+            #web .sg-glass-stage {
+              grid-template-columns: 1fr !important;
+            }
+          }
+        `}</style>
       </div>
-      <Lightbox
-        images={activeProject?.images || []}
-        title={activeProject?.title || ''}
-        isOpen={!!activeProject}
-        onClose={() => setActiveProject(null)}
+
+      <MonochromeCaseModal
+        isOpen={!!modalProject}
+        onClose={() => setModalProject(null)}
+        title={modalProject?.title || ''}
+        category="Веб-проект"
+        slides={modalProject ? buildWebSlides(modalProject) : []}
       />
     </section>
   );

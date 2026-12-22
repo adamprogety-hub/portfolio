@@ -1,39 +1,29 @@
 import type { Metadata } from 'next';
-import { Syne, Inter, JetBrains_Mono } from 'next/font/google';
+import { Lora, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import './shadergradient.css';
 
-import CookieBanner from '@/components/ui/CookieBanner';
-import ScrollProgress from '@/components/ui/ScrollProgress';
 import Header from '@/components/ui/Header';
-import Preloader from '@/components/ui/Preloader';
 
-/* ─── ШРИФТЫ ──────────────────────────────────────────
-   Heading: PP Neue Machina (self-hosted, /public/fonts/)
-            → fallback: Syne (Google Fonts, загружается ниже)
-   Body:    Inter (Google Fonts)
-   Mono:    JetBrains Mono (Google Fonts)
-   ────────────────────────────────────────────────────── */
-
-// Display / headings — ближайший бесплатный аналог PP Neue Machina
-const syne = Syne({
-  subsets: ['latin'],
-  variable: '--font-syne',
-  weight: ['400', '600', '700', '800'],
+const lora = Lora({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-lora',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   display: 'swap',
 });
 
-// Body text
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
-// Labels / code / mono акценты
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-jetbrains-mono',
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   display: 'swap',
 });
 
@@ -56,16 +46,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru">
-      <body
-        className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable} noise-overlay`}
-        style={{ fontFamily: 'var(--font-body)' }}
-      >
-        <Preloader />
-        <ScrollProgress />
+    <html lang="ru" className={`${lora.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="sg-body">
         <Header />
         {children}
-        <CookieBanner />
       </body>
     </html>
   );

@@ -1,206 +1,177 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import {
-  TelegramLogo,
-  ChatCircle,
-  EnvelopeSimple,
-  Phone,
-} from '@phosphor-icons/react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Orb, { type OrbMotionState } from '../ui/Orb';
+import ContactPeelDock from '../ui/ContactPeelDock';
+import { useOrbSync } from '../ui/OrbChoreography';
 
-/* ─────────────────────────────────────────────
-   Mega CTA — strict modern brutalism style
-   ───────────────────────────────────────────── */
+gsap.registerPlugin(ScrollTrigger);
+
 export function MegaCTA() {
-  const contacts = [
-    { label: 'Telegram', href: 'https://t.me/asphxdel', accent: 'var(--accent-lime)', icon: TelegramLogo },
-    { label: 'Max', href: 'https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8', accent: 'var(--accent-magenta)', icon: ChatCircle },
-    { label: 'Email', href: 'mailto:i@asphxdel.ru', accent: 'var(--accent-cyan)', icon: EnvelopeSimple },
-    { label: '+7 977 266-20-07', href: 'tel:+79772662007', accent: 'var(--accent-orange)', icon: Phone },
-  ];
+  const { heroPresetColors } = useOrbSync();
+  const sectionRef = useRef<HTMLElement>(null);
+  const orbStageRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
-  const stats = [
-    { value: '15+', label: 'Презентаций' },
-    { value: '6', label: 'Сайтов под ключ' },
-    { value: 'AI', label: 'В продакшене' },
-    { value: '5 лет', label: 'В коммуникационном дизайне' },
-  ];
+  const orbMotionRef = useRef<OrbMotionState>({
+    tiltX: 64,
+    tiltY: -36,
+    scale: 0.84,
+    opacity: 0,
+  });
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const orbStage = orbStageRef.current;
+    const copy = copyRef.current;
+    const dock = dockRef.current;
+    if (!section || !orbStage || !copy || !dock) return;
+
+    const motion = orbMotionRef.current;
+
+    const ctx = gsap.context(() => {
+      // Seamless handoff right as 05 Опыт folds into #0A0A0C depth: calm rise + 2-plane turn + in-place blur focus
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 100%',
+          end: 'bottom bottom',
+          scrub: 0.65,
+        },
+      });
+
+      tl.fromTo(
+        orbStage,
+        { yPercent: 20 },
+        { yPercent: 0, duration: 1, ease: 'power1.out' },
+        0
+      )
+        .fromTo(
+          motion,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.34, ease: 'sine.out' },
+          0
+        )
+        .fromTo(
+          motion,
+          { tiltX: 64, tiltY: -36, scale: 0.84 },
+          { tiltX: 0, tiltY: 0, scale: 1, duration: 1, ease: 'power1.inOut' },
+          0
+        )
+        .fromTo(
+          copy,
+          { opacity: 0, filter: 'blur(14px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.48, ease: 'sine.out' },
+          0.40
+        )
+        .fromTo(
+          dock,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.44, ease: 'sine.out' },
+          0.48
+        );
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
+      className="sg-section-dark"
       style={{
         position: 'relative',
-        overflow: 'hidden',
-        background: 'var(--bg)',
-        minHeight: '80vh',
+        minHeight: '100svh',
         display: 'flex',
         alignItems: 'center',
-        padding: '6rem 0',
+        justifyContent: 'center',
+        overflow: 'hidden',
+        padding: '96px 24px',
+        background: '#0A0A0C',
       }}
     >
-      {/* Wide neon ribbons background */}
+      {/* Calm WebGL Orb rising from below and turning gently in 2 planes on scroll */}
       <div
-        aria-hidden="true"
+        ref={orbStageRef}
         style={{
           position: 'absolute',
-          inset: 0,
-          overflow: 'hidden',
-          pointerEvents: 'none',
+          inset: '-6% 0',
           zIndex: 0,
+          pointerEvents: 'auto',
+          willChange: 'transform',
+          WebkitMaskImage:
+            'linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+          maskImage:
+            'linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
         }}
       >
-        <svg
-          viewBox="0 0 1440 700"
-          fill="none"
-          preserveAspectRatio="none"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-        >
-          <path
-            d="M -60 620 C 260 440, 520 560, 840 320 C 1060 155, 1260 100, 1500 50"
-            stroke="var(--accent-lime)"
-            strokeWidth="36"
-            strokeLinecap="round"
-            strokeOpacity="0.14"
-            style={{ filter: 'drop-shadow(0 0 24px var(--accent-lime))' }}
-          />
-          <path
-            d="M -40 120 C 280 280, 560 140, 900 380 C 1140 550, 1300 600, 1500 640"
-            stroke="var(--accent-cyan)"
-            strokeWidth="22"
-            strokeLinecap="round"
-            strokeOpacity="0.1"
-            style={{ filter: 'drop-shadow(0 0 20px var(--accent-cyan))' }}
-          />
-          <path
-            d="M 120 690 C 420 480, 680 610, 1020 350 C 1200 210, 1360 160, 1520 130"
-            stroke="var(--accent-magenta)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeOpacity="0.1"
-          />
-        </svg>
+        <Orb
+          colors={heroPresetColors}
+          backgroundColor="#0A0A0C"
+          size={1.06}
+          glow={0.8}
+          bleed={0.34}
+          highlight={0.5}
+          trail={0.75}
+          speed={0.55}
+          hoverIntensity={0.45}
+          rotateOnHover
+          followCursor
+          clickPulse={false}
+          intro={false}
+          motionRef={orbMotionRef}
+        />
       </div>
 
+      {/* Centered copy focuses in place via blur while 3D dock keeps filter-free preserve-3d */}
       <div
         style={{
-          width: '100%',
-          maxWidth: 1400,
-          margin: '0 auto',
           position: 'relative',
           zIndex: 2,
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '20px',
+          maxWidth: '560px',
+          padding: '0 16px',
+          pointerEvents: 'none',
         }}
       >
-        <div style={{ padding: '0 var(--section-pad-x)' }}>
-          {/* MASSIVE headline — strict monochrome style with clean air */}
-          <motion.h2
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              delay: 0.1,
-              duration: 0.8,
-              ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-            }}
-            className="mega-cta-headline"
-          >
-            Мы можем
-            <br />
-            <span
-              style={{
-                background: 'linear-gradient(90deg, var(--accent-lime), var(--accent-cyan))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                position: 'relative',
-                display: 'inline-block',
-                marginTop: '0.1rem',
-                paddingRight: '0.15em',
-              }}
-            >
-              работать вместе
-            </span>
-          </motion.h2>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 'clamp(0.85rem, 1.5vw, 1.1rem)',
-              color: 'var(--fg-muted)',
-              lineHeight: 1.7,
-              maxWidth: 550,
-              marginBottom: '4rem',
-            }}
-          >
-            Презентации, корпоративные сайты, визуальная коммуникация для&nbsp;B2B.
-            Инженерный бэкграунд и&nbsp;AI&#8209;пайплайн&nbsp;— чтобы переводить
-            сложные технические продукты в&nbsp;чистый визуал.
-          </motion.p>
-        </div>
-
-        {/* Structured Grid for Contacts & Stats -> Pure Brutalism */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5, duration: 0.6 }}
+        <div
+          ref={copyRef}
           style={{
-            borderTop: '2px solid var(--border)',
-            borderBottom: '2px solid var(--border)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '20px',
+            willChange: 'opacity, filter',
           }}
         >
-          {/* Stats Row */}
-          <div className="mega-grid-row">
-            {stats.map((stat) => (
-              <div key={stat.label} className="mega-grid-cell">
-                <span className="stat-val">{stat.value}</span>
-                <span className="stat-lbl">{stat.label}</span>
-              </div>
-            ))}
-          </div>
+          <h2
+            className="sg-h1"
+            style={{ fontSize: 'clamp(2.3rem, 4.6vw, 3.7rem)', lineHeight: 1.08 }}
+          >
+            Создадим ваш проект вместе
+          </h2>
 
-          {/* Contacts Row */}
-          <div className="mega-grid-row" style={{ borderTop: '2px solid var(--border)' }}>
-            {contacts.map((contact) => {
-              const Icon = contact.icon;
-              return (
-                <a
-                  key={contact.label}
-                  href={contact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mega-grid-link"
-                  style={{
-                    '--hover-accent': contact.accent,
-                  } as React.CSSProperties}
-                >
-                  <span>{contact.label}</span>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Icon size={18} weight="fill" aria-hidden="true" />
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        </motion.div>
+          <p
+            className="sg-lead"
+            style={{ color: 'rgba(255,255,255,0.74)', maxWidth: '400px', fontSize: '0.94rem' }}
+          >
+            Напишите в любой мессенджер — обсудим задачу, сроки и визуальную концепцию.
+          </p>
+        </div>
+
+        {/* Tilted white dock with light buttons and tactile 3D peel-off hover */}
+        <div ref={dockRef} style={{ marginTop: '14px', pointerEvents: 'auto', willChange: 'opacity' }}>
+          <ContactPeelDock />
+        </div>
       </div>
-
     </section>
   );
 }

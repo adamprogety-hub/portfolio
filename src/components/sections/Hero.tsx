@@ -1,164 +1,186 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowUp,
+  TelegramLogo,
+  ChatCircle,
+  EnvelopeSimple,
+} from '@phosphor-icons/react';
+import ShaderGradientCanvas from '../ui/ShaderGradientCanvas';
+import { useOrbSync } from '../ui/OrbChoreography';
+
+interface HeroPreset {
+  num: string;
+  name: string;
+  subtitle: string;
+  color1: string;
+  color2: string;
+  color3: string;
+  noiseStrength: number;
+}
+
+const presets: HeroPreset[] = [
+  {
+    num: '00',
+    name: 'Портфолио',
+    subtitle:
+      'Оживляю визуальную коммуникацию. Презентации, веб-сайты, брендбуки и генеративный дизайн для компаний, которым важен уровень.',
+    color1: '#FF3B08',
+    color2: '#FF8FA8',
+    color3: '#FF9B4E',
+    noiseStrength: 0.95,
+  },
+  {
+    num: '01',
+    name: 'Презентации',
+    subtitle:
+      'Питч-деки для топ-менеджмента, инвестиционные материалы и сложная B2B-инфографика с выверенным нарративом.',
+    color1: '#0096FF',
+    color2: '#56FFCC',
+    color3: '#192A88',
+    noiseStrength: 1.15,
+  },
+  {
+    num: '02',
+    name: 'Веб-системы',
+    subtitle:
+      'Живые сайты, интерактивные конфигураторы и 3D-лаборатории под ключ — от дизайн-системы до продакшена.',
+    color1: '#7C3AED',
+    color2: '#FF6EC7',
+    color3: '#1B1145',
+    noiseStrength: 1.05,
+  },
+  {
+    num: '03',
+    name: 'Брендинг',
+    subtitle:
+      'Брендбуки, упаковка, выставочные носители и AI-кампании — цельный визуальный язык в каждой точке контакта.',
+    color1: '#FF430A',
+    color2: '#FFD166',
+    color3: '#1E0E0A',
+    noiseStrength: 1.2,
+  },
+];
 
 export default function Hero() {
+  const [presetIdx, setPresetIdx] = useState(0);
+  const { setHeroPresetColors } = useOrbSync();
+  const current = presets[presetIdx];
+
+  useEffect(() => {
+    setHeroPresetColors([current.color1, current.color2, current.color3]);
+  }, [current.color1, current.color2, current.color3, setHeroPresetColors]);
+
+  const nextPreset = () => setPresetIdx((p) => (p + 1) % presets.length);
+  const prevPreset = () => setPresetIdx((p) => (p - 1 + presets.length) % presets.length);
+
   return (
-    <section
-      id="hero"
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        overflow: 'hidden',
-        paddingTop: '60px',
-      }}
-    >
-      {/* ─── ВИДЕО ─── */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        poster="/hero-poster.jpg"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          zIndex: 0,
-        }}
-      >
-        <source src="/hero-bg-mobile.mp4" type="video/mp4" media="(max-width: 768px)" />
-        <source src="/hero-bg-web.mp4" type="video/mp4" />
-      </video>
-
-      {/* ─── ОВЕРЛЕЙ горизонтальный (тема-адаптивный) ─── */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 1,
-          background: `linear-gradient(
-            to right,
-            var(--hero-overlay-side-l) 0%,
-            var(--hero-overlay-center) 42%,
-            var(--hero-overlay-side-r) 100%
-          )`,
-        }}
-      />
-      {/* ─── ОВЕРЛЕЙ вертикальный — низ ─── */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 1,
-          background: `linear-gradient(
-            to top,
-            var(--hero-overlay-bottom) 0%,
-            transparent 32%
-          )`,
-        }}
+    <section id="hero" className="sg-hero">
+      {/* FULL-BLEED LIVE GRAINY WEBGL SHADER GRADIENT (ShaderGradient.co 00 Halo) */}
+      <ShaderGradientCanvas
+        color1={current.color1}
+        color2={current.color2}
+        color3={current.color3}
+        noiseStrength={current.noiseStrength}
+        grain={0.14}
+        speed={0.95}
       />
 
-      {/* ─── КОНТЕНТ — прижат к низу ─── */}
-      <div className="hero-grid" style={{ position: 'relative', zIndex: 2 }}>
-        <div className="hero-content-wrapper">
+      {/* TOP SPACER FOR FIXED HEADER */}
+      <div style={{ height: '32px' }} />
 
-          {/* LEFT — Имя и описание */}
-          <motion.div
-            className="hero-name-block"
-            initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {/* Имя */}
-            <h1 style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(3.2rem, 8.5vw, 7.5rem)',
-              fontWeight: 800,
-              lineHeight: 0.92,
-              letterSpacing: '-0.03em',
-              color: 'var(--hero-text)',
-            }}>
-              Илья
-              <br />
-              Хаймин
-            </h1>
+      {/* CENTERED LORA SERIF HERO DISPLAY + PRESET SWITCHER (Exact ShaderGradient.co) */}
+      <div className="sg-hero-center">
+        <div className="sg-hero-title-row">
+          <AnimatePresence mode="wait">
+            <motion.h1
+              key={current.num}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="sg-h1"
+            >
+              {current.num} {current.name}
+            </motion.h1>
+          </AnimatePresence>
 
-            {/* Описание */}
-            <p style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 'clamp(0.88rem, 1.25vw, 1.02rem)',
-              color: 'var(--hero-text-sub)',
-              lineHeight: 1.7,
-              maxWidth: '420px',
-            }}>
-              Занимаюсь генеративным дизайном — делаю видео,
-              фотосессии, презентации, сайты и визуальную
-              упаковку под ключ.
-            </p>
-          </motion.div>
-
-          {/* RIGHT — CTA */}
-          <motion.div
-            className="hero-info-block"
-            initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {/* CTA кнопки — равной ширины, ровный ряд */}
-            <div className="hero-cta-row">
-              <a
-                href="#presentations"
-                className="hero-btn hero-btn--primary"
-                style={{ position: 'relative', justifyContent: 'center', borderRadius: '10px' }}
-              >
-                <span>Смотреть кейсы</span>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    right: '1.25rem',
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: '#0a0a0a',
-                  }}
-                />
-              </a>
-
-              <a
-                href="#contact"
-                className="hero-btn hero-btn--ghost"
-                style={{ position: 'relative', justifyContent: 'center', borderRadius: '10px' }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '1.25rem',
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: '#ffffff',
-                  }}
-                />
-                <span>Контакты</span>
-              </a>
-            </div>
-          </motion.div>
-
+          <div className="sg-preset-arrows">
+            <button
+              type="button"
+              onClick={nextPreset}
+              className="sg-arrow-btn"
+              aria-label="Следующий пресет градиента"
+              title="Переключить градиент"
+            >
+              <ArrowDown size={15} weight="regular" />
+            </button>
+            <button
+              type="button"
+              onClick={prevPreset}
+              className="sg-arrow-btn"
+              aria-label="Предыдущий пресет градиента"
+              title="Предыдущий градиент"
+            >
+              <ArrowUp size={15} weight="regular" />
+            </button>
+          </div>
         </div>
+
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={current.num + '-sub'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="sg-hero-sub"
+          >
+            {current.subtitle}
+          </motion.p>
+        </AnimatePresence>
       </div>
 
+      {/* FLOATING FROSTED BOTTOM DOCK (Exact ShaderGradient.co Tool Dock) */}
+      <div className="sg-dock-wrap">
+        <span className="sg-dock-caption">Начать проект в удобном формате</span>
+        <div className="sg-dock">
+          <a
+            href="https://t.me/asphxdel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sg-dock-tile"
+            aria-label="Telegram"
+            title="Telegram"
+          >
+            <TelegramLogo size={22} weight="fill" />
+          </a>
+          <a
+            href="https://max.ru/u/f9LHodD0cOLEAEG1ML1Kb6x0hwUhaitgr4dsB3wLArlv_Mv31pgEbufpBx8"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sg-dock-tile"
+            aria-label="Max"
+            title="Max"
+          >
+            <ChatCircle size={22} weight="fill" />
+          </a>
+          <a
+            href="mailto:i@asphxdel.ru"
+            className="sg-dock-tile"
+            aria-label="Email"
+            title="Email"
+          >
+            <EnvelopeSimple size={22} weight="fill" />
+          </a>
+          <a href="#presentations" className="sg-btn-orange" style={{ height: '50px', padding: '0 22px' }}>
+            Смотреть кейсы →
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
