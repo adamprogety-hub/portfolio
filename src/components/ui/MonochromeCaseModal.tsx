@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react';
 
@@ -28,9 +28,7 @@ export default function MonochromeCaseModal({
 }: MonochromeCaseModalProps) {
   const [idx, setIdx] = useState(0);
 
-  useEffect(() => {
-    setIdx(0);
-  }, [title, isOpen]);
+  const swipeStart = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -50,13 +48,17 @@ export default function MonochromeCaseModal({
   const current = slides[idx] || slides[0];
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setIdx(0)}>
       {isOpen && current && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
+          data-lenis-prevent
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
           style={{
             position: 'fixed',
             inset: 0,
@@ -84,7 +86,10 @@ export default function MonochromeCaseModal({
               WebkitBackdropFilter: 'blur(24px) saturate(180%)',
               border: '1px solid rgba(255,255,255,0.2)',
               borderRadius: '0px',
-              padding: '24px',
+              maxHeight: '100%',
+              overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              padding: 'clamp(12px, 3.5vw, 24px)',
               color: '#F5F5F2',
             }}
           >
@@ -124,13 +129,27 @@ export default function MonochromeCaseModal({
 
             {/* Golden Ratio Monochrome Slide */}
             <div
-              className="golden-aspect"
+              className="golden-aspect sg-case-slide"
+              onPointerDown={(event) => {
+                if (event.isPrimary) swipeStart.current = event.clientX;
+              }}
+              onPointerCancel={() => { swipeStart.current = null; }}
+              onPointerUp={(event) => {
+                if (swipeStart.current === null || !event.isPrimary) return;
+                const dx = event.clientX - swipeStart.current;
+                swipeStart.current = null;
+                if (Math.abs(dx) > 40) {
+                  setIdx((i) => (i + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+                }
+              }}
               style={{
                 width: '100%',
                 borderRadius: '0px',
                 background: current.bg,
                 color: current.fg,
-                padding: '34px',
+                padding: 'clamp(14px, 4vw, 34px)',
+                gap: '20px',
+                touchAction: 'pan-y pinch-zoom',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -155,7 +174,7 @@ export default function MonochromeCaseModal({
                 <div
                   style={{
                     fontFamily: 'var(--font-heading)',
-                    fontSize: 'clamp(1.8rem, 4vw, 3.2rem)',
+                    fontSize: 'clamp(min(1.8rem, 6vw), 4vw, 3.2rem)',
                     fontWeight: 800,
                     letterSpacing: '-0.03em',
                     lineHeight: 1.05,

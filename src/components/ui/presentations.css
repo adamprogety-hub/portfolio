@@ -1,0 +1,369 @@
+/* The cover is also the first page of the reader. Both show all 16:9 artwork. */
+.sg-refslider-root.sg-cover-slider {
+  --cover-width: min(55vw, 108svh, 904px);
+  --cover-inset: clamp(14px, 1.65vw, 26px);
+  --cover-height: calc((var(--cover-width) - 2 * var(--cover-inset)) * 9 / 16 + 2 * var(--cover-inset));
+  max-width: 1600px;
+  gap: clamp(62px, 8svh, 84px);
+  overflow-anchor: none;
+}
+
+.sg-cover-slider .sg-refslider-stage {
+  height: var(--cover-height);
+}
+
+.sg-cover-slider .sg-refcard {
+  width: var(--cover-width);
+  height: 100%;
+  translate: var(--wing-x, 0px);
+  border-radius: clamp(8px, 1vw, 16px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* On short desktop windows the stage can shrink to clear the controls.
+   Keep the artwork at 16:9 inside the plate. */
+@media (width > 900px) and (pointer: fine) {
+  .sg-cover-slider .sg-refcard {
+    box-sizing: content-box;
+    padding: var(--cover-inset);
+    height: calc(100% - 2 * var(--cover-inset));
+    width: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.sg-cover-slider .sg-refcard-tex,
+.sg-cover-slider .sg-refcard-tex-fallback {
+  opacity: var(--wing-opacity, 1);
+}
+
+.sg-cover-face {
+  position: absolute;
+  inset: 0;
+  padding: var(--cover-inset);
+  border-radius: calc(var(--cover-inset) * 0.54);
+}
+
+/* Use the original plate as an alpha mask for both the paper and the bleed. */
+.sg-cover-plate {
+  position: absolute;
+  top: -18%;
+  left: 0;
+  width: 126%;
+  height: 136%;
+  --paper-y: calc(18% / 1.36 + var(--cover-inset));
+  border-radius: inherit;
+  background: white;
+  -webkit-mask: var(--cover-plate, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
+  mask: var(--cover-plate, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* The edge colours cover the shadow on the left. It reappears on the right. */
+.sg-cover-plate::before {
+  content: '';
+  position: absolute;
+  inset: var(--paper-y) calc(26% / 1.26 + var(--cover-inset)) var(--paper-y) var(--cover-inset);
+  border-radius: inherit;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 15%), 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+/* Stretch just the outermost pixels into the margin. A split cover uses
+   the left photo, keeping the detail shot on the white part of the plate. */
+.sg-cover-plate::after {
+  content: '';
+  position: absolute;
+  /* Extend past the left edge so blurring cannot expose the white base. */
+  inset: 0 auto 0 calc(-1 * var(--cover-inset));
+  width: calc(100% / 1.26 + var(--cover-inset));
+  --photo-width: calc((100% - 3 * var(--cover-inset)) * var(--first-shot, 1));
+  --right: calc(100% - 2 * var(--cover-inset) - var(--photo-width));
+  border-image: var(--cover-source) 2 fill / var(--paper-y) var(--right) var(--paper-y) calc(2 * var(--cover-inset));
+  filter: blur(calc(var(--cover-inset) * var(--bleed-blur, 0.19))) brightness(var(--tone, 1));
+  --blend: linear-gradient(90deg, black 24%, rgb(0 0 0 / 89%) 36%, rgb(0 0 0 / 20%) 59%, transparent 73%);
+  -webkit-mask-image: var(--blend);
+  mask-image: var(--blend);
+}
+
+.sg-cover-slider .sg-refcard:not([aria-current="true"]) .sg-cover-face {
+  visibility: hidden;
+}
+
+.sg-cover-slider .sg-refcard:focus-visible,
+.sg-reader-bar button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.sg-cover-image,
+.sg-reader-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: inherit;
+  background-color: #17171b;
+  outline: 1px solid rgb(255 255 255 / 12%);
+  outline-offset: -1px;
+}
+
+.sg-cover-image {
+  position: relative;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  outline: none;
+  /* Soften the join on high-contrast shapes that cross the left edge. */
+  --edge-blend: linear-gradient(to right, transparent, black calc(0.75 * var(--cover-inset)));
+  -webkit-mask-image: var(--edge-blend);
+  mask-image: var(--edge-blend);
+  pointer-events: none;
+}
+
+.sg-cover-caption {
+  position: absolute;
+  inset: calc(100% + 6px) 1px auto;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 70%);
+}
+
+.sg-cover-caption span:nth-child(2) {
+  color: rgb(255 255 255 / 61%);
+  font-weight: 400;
+  font-size: 0.9em;
+}
+
+.sg-cover-caption span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.sg-cover-caption svg {
+  transition: translate 0.25s ease;
+}
+
+@media (hover: hover) {
+  .sg-refcard:hover .sg-cover-caption svg {
+    translate: 2px -2px;
+  }
+}
+
+.sg-cover-slider .sg-anima-dot-fill {
+  animation: none;
+}
+
+dialog.sg-reader {
+  --reader-top: calc(84px + env(safe-area-inset-top));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: white;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.sg-reader::backdrop {
+  background: transparent;
+}
+
+.sg-reader-shade {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0c;
+}
+
+.sg-reader-bar {
+  position: absolute;
+  z-index: 2;
+  inset: env(safe-area-inset-top) 0 auto;
+  height: calc(var(--reader-top) - env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+/* The slides travel behind the toolbar. Two feathered layers bring them
+   gradually out of focus without blurring the toolbar or the resting cover. */
+.sg-reader-bar::before,
+.sg-reader-bar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--reader-top);
+  z-index: -1;
+  background: linear-gradient(to bottom, #0a0a0c, rgb(10 10 12 / 42%) 64%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(#000 48%, transparent);
+  mask-image: linear-gradient(#000 48%, transparent);
+}
+
+.sg-reader-bar::after {
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
+  -webkit-mask-image: linear-gradient(#000 20%, transparent 85%);
+  mask-image: linear-gradient(#000 20%, transparent 85%);
+}
+
+.sg-reader-bar .sg-island-shell {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 16px;
+  padding: 5px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sg-reader-bar button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 11%);
+  color: inherit;
+  cursor: pointer;
+}
+
+.sg-reader-bar button:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.sg-reader-bar button:focus-visible {
+  outline-offset: 0;
+}
+
+.sg-reader-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-reader-bar .sg-anima-counter {
+  display: flex;
+  height: 40px;
+}
+
+.sg-reader-scroll {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--reader-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.25vw, 22px);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  outline: none;
+}
+
+.sg-reader-scroll img {
+  position: relative;
+  flex: none;
+  width: min(1440px, 100% - 48px, 139dvh);
+  border-radius: clamp(6px, 0.85vw, 14px);
+  transform-origin: 0 0;
+}
+
+.sg-reader-scroll img:first-child {
+  z-index: 1;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .sg-refslider-root.sg-cover-slider {
+    --cover-width: min(100vw - 32px, 800px, 74dvh);
+    --cover-inset: clamp(8px, 2.4vw, 18px);
+    gap: clamp(66px, 8dvh, 78px);
+  }
+
+  /* The single cover keeps its own white plate throughout the turn. */
+  .sg-cover-slider .sg-refcard-tex,
+  .sg-cover-slider .sg-refcard-tex-fallback {
+    display: none;
+  }
+
+  .sg-cover-caption {
+    gap: 8px;
+  }
+
+  dialog.sg-reader {
+    --reader-top: calc(76px + env(safe-area-inset-top));
+  }
+
+  .sg-reader-bar .sg-island-shell {
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  .sg-reader-bar button,
+  .sg-reader-bar .sg-anima-counter {
+    height: 44px;
+    padding: 0 10px;
+  }
+
+  .sg-reader-scroll img {
+    width: calc(100% - 16px);
+  }
+}
+
+@media (max-height: 580px) {
+  .sg-refslider-root.sg-cover-slider {
+    --cover-width: min(100vw - 32px, (var(--slider-height) - 124px) * 16 / 9);
+    --cover-inset: clamp(6px, 2.4dvh, 12px);
+    gap: 14px;
+  }
+
+  .sg-cover-caption {
+    display: none;
+  }
+
+  dialog.sg-reader {
+    --reader-top: calc(60px + env(safe-area-inset-top));
+  }
+
+  .sg-reader-bar button,
+  .sg-reader-bar .sg-anima-counter {
+    height: 36px;
+  }
+
+  .sg-reader-scroll img {
+    width: min(100% - 20px, (100dvh - 74px) * 16 / 9);
+  }
+}
+
+@media (max-height: 580px) and (orientation: landscape) and (max-width: 900px),
+       (max-height: 580px) and (orientation: landscape) and (pointer: coarse) {
+  .sg-refslider-root.sg-cover-slider {
+    --cover-width: min(100vw - 32px, (var(--slider-height) - 74px) * 16 / 9);
+  }
+}
+
+@media (max-width: 359px) {
+  .sg-cover-caption {
+    font-size: 12px;
+    gap: 6px;
+  }
+}

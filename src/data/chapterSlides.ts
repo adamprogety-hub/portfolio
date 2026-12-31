@@ -1,18 +1,19 @@
+import { BRANDING, type BrandItem } from './branding';
+import { PRESENTATIONS, type Presentation } from './presentations';
 import type { MonoSlide } from '@/components/ui/MonochromeCaseModal';
 
 export type ChapterId = 'presentations' | 'web' | 'brandbook' | 'branding' | 'опыт';
 
 export type AnimaLayoutKind = 'apps' | 'table' | 'flow' | 'bars';
 
-export interface AnimaSlideItem {
+type BladeColors = { cLeft: string; cMid: string; cRight: string };
+export type AnimaSlideItem = AnimaCase | ((Presentation | BrandItem) & BladeColors);
+
+export interface AnimaCase extends BladeColors {
   id: string;
   title: string;
   tag: string;
   year: string;
-  // Electric studio dual-hue palette (Reference Screenshots 1 & 2)
-  cLeft: string;
-  cMid: string;
-  cRight: string;
   icon: 'cube' | 'cpu' | 'globe' | 'layers' | 'sparkle' | 'shield' | 'palette' | 'chart';
   kind: AnimaLayoutKind;
   apps?: { name: string; icon: 'cube' | 'cpu' | 'globe' | 'layers' | 'sparkle' | 'shield' | 'palette' | 'chart' }[];
@@ -33,164 +34,12 @@ const PAL = {
   crimsonOrange:{ cLeft: '#D92638', cMid: '#F25A1D', cRight: '#FF9E44' }, // Red-Orange fin
 } as const;
 
-export const CHAPTER_SLIDES: Record<ChapterId, AnimaSlideItem[]> = {
-  presentations: [
-    {
-      id: 'pres-mzta-eco',
-      title: 'МЗТА · Экосистема АСУ ТП',
-      tag: 'Презентация',
-      year: '2025',
-      ...PAL.orangePink,
-      icon: 'cpu',
-      kind: 'table',
-      table: {
-        col1: 'Раздел дека',
-        col2: 'Статус',
-        col3: 'Формат',
-        rows: [
-          { id: '01 · Экосистема ПЛК', status: 'Готово', cat: '3D + Схемы' },
-          { id: '02 · Архитектура SCADA', status: 'Ключевой', cat: 'Инфографика', open: true },
-          { id: '03 · 100 лет инженерии', status: 'Готово', cat: 'Таймлайн' },
-          { id: '04 · Матрица внедрения', status: 'Готово', cat: 'B2B-питч' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#C2270A', fg: '#FFFFFF', label: '01 · Экосистема АСУ ТП нового поколения', note: 'Генеративный дизайн экосистемы автоматизации для бренда со 100-летней историей.' },
-        { bg: '#161618', fg: '#FFFFFF', label: '02 · Архитектура контроллеров и SCADA', note: 'Модульная инфографика и единый визуальный язык презентации.' },
-        { bg: '#220904', fg: '#FFFFFF', label: '03 · 100 лет инженерной школы', note: 'Монохромный макет — финальные слайды добавим позже.' },
-      ],
-    },
-    {
-      id: 'pres-rtk',
-      title: 'РТК Автоматика · B2B-питчи',
-      tag: 'Продажи',
-      year: '2025',
-      ...PAL.blueCyan,
-      icon: 'layers',
-      kind: 'apps',
-      apps: [
-        { name: 'Мастер-дек', icon: 'layers' },
-        { name: 'Схемы АСУ', icon: 'cpu' },
-        { name: 'Отрасли', icon: 'chart' },
-        { name: 'КП-модули', icon: 'shield' },
-      ],
-      modalSlides: [
-        { bg: '#0D3B46', fg: '#FFFFFF', label: '01 · Инженерные решения для B2B', note: 'База 20+ адаптируемых слайдов для коммерческих переговоров.' },
-        { bg: '#091840', fg: '#FFFFFF', label: '02 · Дорожная карта и внедрение', note: 'Упаковка сложного технического контента.' },
-      ],
-    },
-    {
-      id: 'pres-datahouse-cloud',
-      title: 'DataHouse · Облачные решения',
-      tag: 'IT / Cloud',
-      year: '2025',
-      ...PAL.purpleCoral,
-      icon: 'cube',
-      kind: 'flow',
-      flow: {
-        rule: 'контур',
-        target: 'GPU & Bare Metal кластеры',
-        items: [
-          { name: 'Виртуальные ЦОД', desc: 'Отказоустойчивая архитектура' },
-          { name: 'Объектное хранилище', desc: 'Схемы репликации и SLA' },
-        ],
-        elseTarget: 'Прямой стык со стойками клиента',
-      },
-      modalSlides: [
-        { bg: '#4C1D95', fg: '#FFFFFF', label: '01 · Облачная архитектура', note: 'Виртуальные машины, GPU-кластеры и Bare Metal.' },
-      ],
-    },
-    {
-      id: 'pres-datahouse-dc',
-      title: 'DataHouse · Дата-центр Tier III',
-      tag: 'Инфраструктура',
-      year: '2024',
-      ...PAL.orangeAmber,
-      icon: 'shield',
-      kind: 'bars',
-      bars: {
-        metrics: [
-          { label: 'Надёжность Tier III', filled: 5 },
-          { label: 'Энергорезерв 2N', filled: 5 },
-          { label: 'Связность операторов', filled: 4 },
-          { label: 'Периметр защиты', filled: 4 },
-        ],
-        boxes: [
-          { title: 'Провайдеро-независимый ЦОД', sub: 'Екатеринбург · Аренда стоек и залов' },
-          { title: 'Инженерная инфографика', sub: 'Холод, ИБП и газовое пожаротушение' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#065F46', fg: '#FFFFFF', label: '01 · Инженерия дата-центра', note: 'Схемы резервирования питания и охлаждения.' },
-      ],
-    },
-    {
-      id: 'pres-superscada',
-      title: 'SuperSCADA · Версии платформы',
-      tag: 'Продукт',
-      year: '2024',
-      ...PAL.blueEmerald,
-      icon: 'chart',
-      kind: 'table',
-      table: {
-        col1: 'Редакция',
-        col2: 'Режим',
-        col3: 'Масштаб',
-        rows: [
-          { id: 'Trial Edition', status: 'Старт', cat: 'Пилот' },
-          { id: 'Standard SCADA', status: 'База', cat: 'Узел' },
-          { id: 'Professional', status: 'Хит', cat: 'Завод', open: true },
-          { id: 'Enterprise', status: 'Custom', cat: 'Холдинг' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#831843', fg: '#FFFFFF', label: '01 · Сравнение редакций', note: 'Чёткая логика выбора для промышленных заказчиков.' },
-      ],
-    },
-    {
-      id: 'pres-mzta-market',
-      title: 'МЗТА · Рынок АСУ ТП',
-      tag: 'Аналитика',
-      year: '2024',
-      ...PAL.violetOrchid,
-      icon: 'chart',
-      kind: 'bars',
-      bars: {
-        metrics: [
-          { label: 'Импортозамещение', filled: 5 },
-          { label: 'Сегмент ПЛК', filled: 4 },
-          { label: 'Потенциал роста', filled: 5 },
-          { label: 'Локализация ПО', filled: 4 },
-        ],
-        boxes: [
-          { title: 'Аналитический доклад', sub: 'Сегментация игроков и прогноз ёмкости' },
-          { title: 'Визуализация данных', sub: 'Сложные отчёты переведены в графики' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#92400E', fg: '#FFFFFF', label: '01 · Сегментация рынка', note: 'Чистая инфографика на основе реальных данных.' },
-      ],
-    },
-    {
-      id: 'pres-invest',
-      title: 'Инвестиционные питч-деки',
-      tag: 'Инвест',
-      year: '2025',
-      ...PAL.crimsonOrange,
-      icon: 'sparkle',
-      kind: 'apps',
-      apps: [
-        { name: 'Unit-метрики', icon: 'chart' },
-        { name: 'Объём рынка', icon: 'globe' },
-        { name: 'Roadmap', icon: 'layers' },
-        { name: 'Инвест-раунд', icon: 'sparkle' },
-      ],
-      modalSlides: [
-        { bg: '#1E1B4B', fg: '#FFFFFF', label: '01 · Инвест-нарратив', note: 'Фокус на цифрах, росте и понятных выводах.' },
-      ],
-    },
-  ],
+const coverColors = [
+  PAL.blueCyan, PAL.purpleCoral, PAL.orangePink, PAL.blueEmerald, PAL.violetOrchid, PAL.crimsonOrange,
+];
 
+export const CHAPTER_SLIDES: Record<ChapterId, AnimaSlideItem[]> = {
+  presentations: PRESENTATIONS.map((deck, i) => ({ ...deck, ...coverColors[i % coverColors.length] })),
   web: [
     {
       id: 'web-komega',
@@ -493,153 +342,7 @@ export const CHAPTER_SLIDES: Record<ChapterId, AnimaSlideItem[]> = {
     },
   ],
 
-  branding: [
-    {
-      id: 'br-booth',
-      title: 'Выставочные стенды и экспо',
-      tag: 'Expo',
-      year: '2025',
-      ...PAL.orangeAmber,
-      icon: 'cube',
-      kind: 'apps',
-      apps: [
-        { name: 'Стенд 36 м²', icon: 'cube' },
-        { name: 'LED-экраны', icon: 'sparkle' },
-        { name: 'Навигация', icon: 'globe' },
-        { name: 'Каталоги', icon: 'layers' },
-      ],
-      modalSlides: [
-        { bg: '#9A3412', fg: '#FFFFFF', label: '01 · Комплексная застройка', note: 'Выразительный силуэт в плотной экспозиции.' },
-      ],
-    },
-    {
-      id: 'br-pack',
-      title: 'Упаковка приборов и серий',
-      tag: 'Packaging',
-      year: '2025',
-      ...PAL.blueCyan,
-      icon: 'layers',
-      kind: 'table',
-      table: {
-        col1: 'Носитель',
-        col2: 'Статус',
-        col3: 'Серия',
-        rows: [
-          { id: 'Коробка ПЛК', status: 'Тираж', cat: 'Серия М', open: true },
-          { id: 'Шильдики корпуса', status: 'ГОСТ', cat: 'Металл' },
-          { id: 'Транспорт-бокс', status: 'Тираж', cat: 'Логистика' },
-          { id: 'Быстрый старт', status: 'Печать', cat: 'Вкладыш' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#1E40AF', fg: '#FFFFFF', label: '01 · Промышленная упаковка', note: 'Чистая кодировка серий и моделей.' },
-      ],
-    },
-    {
-      id: 'br-merch',
-      title: 'Корпоративный мерч и боксы',
-      tag: 'Merch',
-      year: '2024',
-      ...PAL.purpleCoral,
-      icon: 'palette',
-      kind: 'apps',
-      apps: [
-        { name: 'Welcome-бокс', icon: 'cube' },
-        { name: 'Текстиль', icon: 'palette' },
-        { name: 'Канцелярия', icon: 'layers' },
-        { name: 'VIP-наборы', icon: 'sparkle' },
-      ],
-      modalSlides: [
-        { bg: '#581C87', fg: '#FFFFFF', label: '01 · Коллекция носителей', note: 'Вещи, которыми действительно пользуются.' },
-      ],
-    },
-    {
-      id: 'br-ai-photo',
-      title: 'AI-фотосессии и кампейны',
-      tag: 'AI Media',
-      year: '2026',
-      ...PAL.orangePink,
-      icon: 'sparkle',
-      kind: 'bars',
-      bars: {
-        metrics: [
-          { label: 'Скорость выпуска ×5', filled: 5 },
-          { label: 'Фотореализм фактур', filled: 5 },
-          { label: 'Контроль ракурсов', filled: 4 },
-          { label: 'Серийность кадров', filled: 5 },
-        ],
-        boxes: [
-          { title: 'Имиджевые съёмки без студии', sub: 'Продуктовые серии в едином студийном свете' },
-          { title: 'Под все носители сразу', sub: 'Сайт, баннеры, презентации и релизы' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#881337', fg: '#FFFFFF', label: '01 · Серия кампейнов', note: 'Ускорение продакшена в несколько раз.' },
-      ],
-    },
-    {
-      id: 'br-3d',
-      title: '3D-графика и кей-вижуалы',
-      tag: '3D Visuals',
-      year: '2025',
-      ...PAL.blueEmerald,
-      icon: 'cube',
-      kind: 'flow',
-      flow: {
-        rule: 'visual',
-        target: 'Ключевой образ продукта',
-        items: [
-          { name: 'Предметный 3D-рендер', desc: 'Точные материалы корпуса и стекла' },
-          { name: 'Анимированный фон', desc: 'Бесшовные петли для веба и сцены' },
-        ],
-        elseTarget: 'Ресайзы от мобильного экрана до билборда',
-      },
-      modalSlides: [
-        { bg: '#115E59', fg: '#FFFFFF', label: '01 · Визуальный центр бренда', note: 'Форматы для веба, PDF и LED-экранов.' },
-      ],
-    },
-    {
-      id: 'br-smm',
-      title: 'Диджитал-носители и каналы',
-      tag: 'Digital',
-      year: '2024',
-      ...PAL.violetOrchid,
-      icon: 'globe',
-      kind: 'table',
-      table: {
-        col1: 'Канал',
-        col2: 'Система',
-        col3: 'Формат',
-        rows: [
-          { id: 'Telegram-канал', status: 'Сетка', cat: 'Обложки', open: true },
-          { id: 'Промо-баннеры', status: 'Серия', cat: 'Релизы' },
-          { id: 'Дайджесты', status: 'Шаблон', cat: 'Email / PDF' },
-          { id: 'Кейсы', status: 'Сетка', cat: 'Портфолио' },
-        ],
-      },
-      modalSlides: [
-        { bg: '#365314', fg: '#FFFFFF', label: '01 · Системные шаблоны', note: 'Цельный тон во всех точках контакта.' },
-      ],
-    },
-    {
-      id: 'br-identity',
-      title: 'Цельная визуальная айдентика',
-      tag: 'Identity',
-      year: '2026',
-      ...PAL.crimsonOrange,
-      icon: 'palette',
-      kind: 'apps',
-      apps: [
-        { name: 'Аудит ниши', icon: 'chart' },
-        { name: 'Знак и лого', icon: 'sparkle' },
-        { name: 'Визуал-код', icon: 'palette' },
-        { name: 'Носители', icon: 'shield' },
-      ],
-      modalSlides: [
-        { bg: '#1E3A8A', fg: '#FFFFFF', label: '01 · Полный цикл айдентики', note: 'Узнаваемый образ компании.' },
-      ],
-    },
-  ],
+  branding: BRANDING.map((item, i) => ({ ...item, ...coverColors[i % coverColors.length] })),
 
   опыт: [
     {

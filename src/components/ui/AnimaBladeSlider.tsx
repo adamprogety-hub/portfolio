@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
+  Play,
   Cube,
   Cpu,
   Globe,
@@ -16,7 +19,9 @@ import {
   CheckCircle,
   SquaresFour,
 } from '@phosphor-icons/react';
-import type { AnimaSlideItem } from '@/data/chapterSlides';
+import type { AnimaCase, AnimaSlideItem } from '@/data/chapterSlides';
+import { slideSrc } from '@/data/presentations';
+import { COLLECTION, type BrandItem } from '@/data/branding';
 
 export type { AnimaSlideItem };
 
@@ -24,7 +29,7 @@ function Glyph({
   name,
   size = 18,
 }: {
-  name: AnimaSlideItem['icon'];
+  name: AnimaCase['icon'];
   size?: number;
 }) {
   const p = { size, weight: 'duotone' as const };
@@ -54,7 +59,7 @@ interface AnimaBladeSliderProps {
   autoplayMs?: number;
   /** Continuous 0..1 scroll-scrubbed progress: 0 = folded deck in depth, 1 = open 3+1+3 3D fan */
   revealRef?: React.MutableRefObject<number>;
-  onSelectCase: (item: AnimaSlideItem) => void;
+  onSelectCase: (item: AnimaSlideItem, card: HTMLElement) => void;
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -72,6 +77,53 @@ function wrapDiff(i: number, pos: number, n: number) {
   if (d >= n / 2) d -= n;
   return d;
 }
+
+const pluralRules = new Intl.PluralRules('ru');
+
+function slideCount(count: number) {
+  const form = pluralRules.select(count);
+  return `${count} ${form === 'one' ? 'слайд' : form === 'few' ? 'слайда' : 'слайдов'}`;
+}
+
+function CoverPlate({ src }: { src: string }) {
+  return (
+    <span className="sg-cover-plate" aria-hidden="true"
+      style={{ '--cover-source': `url("${src}")` } as React.CSSProperties} />
+  );
+}
+
+function BrandCover({ item }: { item: BrandItem }) {
+  const film = item.kind === 'film';
+  const source = film ? `${COLLECTION}/gifts.jpg` : `${COLLECTION}/${item.id}/${item.shots[0][0]}.webp`;
+  return (
+    <>
+      <CoverPlate src={source} />
+      <div className="sg-cover-image sg-brand-pair">
+        {film ? (
+          <>
+            <Image src={source} alt="" fill unoptimized draggable={false} />
+            <span className="sg-brand-play"><Play weight="fill" aria-hidden="true" /></span>
+          </>
+        ) : item.shots.slice(0, 2).map(([file, label]) => (
+          <span key={file}>
+            <Image src={`${COLLECTION}/${item.id}/${file}.webp`} alt={label}
+              fill unoptimized draggable={false} />
+          </span>
+        ))}
+      </div>
+      <div className="sg-cover-caption sg-brand-caption">
+        <span>{item.title}</span>
+        <span>{film ? item.duration : 'МЗТА · 100 лет'}</span>
+        <span>{film ? 'Смотреть' : 'Открыть в 3D'} <ArrowUpRight weight="bold" aria-hidden="true" /></span>
+      </div>
+    </>
+  );
+}
+
+// Landscape artwork is wider than the other cards. Narrow only the folded
+// wings so the three blurred edges on each side still fit in the viewport.
+const COVER_WING_WIDTH = 0.39;
+const SINGLE_CARD = '(max-width: 900px), (pointer: coarse)';
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
@@ -102,8 +154,8 @@ const TILT_SHIFT_CACHE = new Map<string, string>();
  * - Across x -> right: sigma_Y grows smoothly so top & bottom edges soften progressively (zero sharp core line inside halo)
  * - Past glass frame (x_card ~ 96%): dissolves smoothly via Gaussian erfc plume to alpha = 0.000 before texture bounds
  */
-function getTiltShiftTexture(cLeft: string, cMid: string, cRight: string): string {
-  const key = `${cLeft}|${cMid}|${cRight}`;
+function getTiltShiftTexture(cLeft: string, cMid: string, cRight: string, aspect = 1): string {
+  const key = `${cLeft}|${cMid}|${cRight}|${aspect}`;
   const cached = TILT_SHIFT_CACHE.get(key);
   if (cached) return cached;
   if (typeof document === 'undefined') return '';
@@ -126,8 +178,9 @@ function getTiltShiftTexture(cLeft: string, cMid: string, cRight: string): strin
   // Texture spans width: 126% (left: 0) and height: 136% (top: -18%) of .sg-refcard
   const vTop = 0.18 / 1.36;
   const vBot = 1 - vTop;
-  const uRightEdge = 0.965 / 1.26;
-  const sigmaRight = 0.068;
+  // Keep the feather proportional to height on landscape covers as well.
+  const uRightEdge = (1 - 0.035 / aspect) / 1.26;
+  const sigmaRight = 0.068 / aspect;
   const invSqrt2 = Math.SQRT1_2;
 
   const colR = new Float32Array(W);
@@ -245,10 +298,9 @@ export default function AnimaBladeSlider({
   const [displayIndex, setDisplayIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [textures, setTextures] = useState<Record<string, string>>({});
+  const [coverPlate, setCoverPlate] = useState('');
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const leftCurtainRef = useRef<HTMLDivElement>(null);
-  const rightCurtainRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const frontRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -256,27 +308,49 @@ export default function AnimaBladeSlider({
   const posRef = useRef(0);
   const velRef = useRef(0);
   const targetRef = useRef(0);
+  const moveFocusRef = useRef(false);
   const parkedRef = useRef(false);
-  const dragStartRef = useRef<number | null>(null);
+  const dragStartRef = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    followPointer: boolean;
+    target: number;
+    span: number;
+  } | null>(null);
   const didDragRef = useRef(false);
 
   const n = items.length;
+  const presentations = items[0]?.kind === 'presentation';
+  const branding = items[0]?.kind === 'product' || items[0]?.kind === 'film';
+  const covers = presentations || branding;
+  const current = items[displayIndex];
   // Double the ring when n < 10 so all 7 visible slots (-3..+3) PLUS dedicated outgoing (-4) and incoming (+4)
   // slots exist simultaneously — zero mid-transition wraparound teleport!
   const ringItems = n > 0 && n < 10 ? [...items, ...items] : items;
   const ringLen = ringItems.length;
 
   useEffect(() => {
-    const map: Record<string, string> = {};
-    for (const item of items) {
-      map[item.id] = getTiltShiftTexture(item.cLeft, item.cMid, item.cRight);
-    }
-    setTextures(map);
-  }, [items]);
+    const frame = requestAnimationFrame(() => {
+      const map: Record<string, string> = {};
+      for (const item of items) {
+        map[item.id] = getTiltShiftTexture(item.cLeft, item.cMid, item.cRight);
+      }
+      if (covers) setCoverPlate(getTiltShiftTexture('#fff', '#fff', '#fff', 16 / 9));
+      setTextures(map);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [items, covers]);
 
   const stepTo = (delta: number) => {
     targetRef.current += delta;
     setDisplayIndex(((Math.round(targetRef.current) % n) + n) % n);
+  };
+
+  const selectCurrent = () => {
+    const slot = ((Math.round(targetRef.current) % ringLen) + ringLen) % ringLen;
+    const card = cardRefs.current[slot];
+    if (active && card) onSelectCase(items[slot % n], card);
   };
 
   const jumpToDot = (logicalIdx: number) => {
@@ -284,7 +358,7 @@ export default function AnimaBladeSlider({
     const curLogical = ((curRound % n) + n) % n;
     const d = wrapDiff(logicalIdx, curLogical, n);
     if (Math.abs(d) < 0.01) {
-      onSelectCase(items[logicalIdx]);
+      selectCurrent();
       return;
     }
     targetRef.current = curRound + Math.round(d);
@@ -296,7 +370,7 @@ export default function AnimaBladeSlider({
     const d = wrapDiff(ringIdx, curRound, ringLen);
     const logicalIdx = ringIdx % n;
     if (Math.abs(d) < 0.01) {
-      onSelectCase(items[logicalIdx]);
+      selectCurrent();
       return;
     }
     targetRef.current = curRound + Math.round(d);
@@ -304,20 +378,57 @@ export default function AnimaBladeSlider({
   };
 
   useEffect(() => {
-    if (!active || paused || n <= 1) return;
-    const timer = window.setInterval(() => {
+    if (covers || !active || paused || n <= 1) return;
+    const timer = window.setTimeout(() => {
       targetRef.current += 1;
       setDisplayIndex(((Math.round(targetRef.current) % n) + n) % n);
     }, autoplayMs);
-    return () => window.clearInterval(timer);
-  }, [active, paused, n, autoplayMs]);
+    return () => window.clearTimeout(timer);
+  }, [active, paused, n, autoplayMs, displayIndex, covers]);
 
   useEffect(() => {
     let raf = 0;
-    let last = performance.now();
+    let last = 0;
+    let lastReveal = -1;
+    let lastPosition = NaN;
+    const stage = stageRef.current;
+    const card = cardRefs.current[0];
+    if (!stage || !card) return;
+
+    const mobile = window.matchMedia(SINGLE_CARD);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let before = 0, after = 0, stackStep = 0;
+    const foldRatio = covers ? COVER_WING_WIDTH : 1;
+    const finScale = 0.60;
+    const centerShift = covers ? 0 : -10;
+    const measure = () => {
+      lastPosition = NaN;
+      if (mobile.matches) return;
+
+      const stageW = stage.clientWidth;
+      const cardW = card.offsetWidth;
+      const finHalfOuter = cardW * finScale * (covers ? COVER_WING_WIDTH * 0.32 : 0.16);
+      const gap = covers ? Math.min(42, (stageW - cardW) * 0.06) : Math.min(52, stageW * 0.038);
+      before = Math.round(cardW * 0.5 + finHalfOuter + gap);
+      after = covers ? before : before + 24;
+      stackStep = covers
+        ? clamp((stageW * 0.485 - after - finHalfOuter) / 2, 32, cardW * 0.095)
+        : clamp(Math.round((stageW * 0.445 - after - finHalfOuter) / 2), 54, 86);
+
+      // Fade the outer blades themselves so the animated background stays visible.
+      const outer = 2 * stackStep + finHalfOuter;
+      const fadeWidth = (distance: number) => `${Math.max(84, Math.round(stageW / 2 - distance - outer + 24))}px`;
+      stage.style.setProperty('--fade-left', fadeWidth(before - centerShift));
+      stage.style.setProperty('--fade-right', fadeWidth(after + centerShift));
+    };
+    measure();
+    mobile.addEventListener('change', measure);
+    const resize = new ResizeObserver(measure);
+    resize.observe(stage);
+    resize.observe(card);
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
 
       const stiffness = 56;
@@ -327,8 +438,9 @@ export default function AnimaBladeSlider({
       posRef.current += velRef.current * dt;
 
       if (
-        Math.abs(targetRef.current - posRef.current) < 0.0006 &&
-        Math.abs(velRef.current) < 0.0008
+        (covers && reduced.matches) ||
+        (Math.abs(targetRef.current - posRef.current) < 0.0006 &&
+        Math.abs(velRef.current) < 0.0008)
       ) {
         posRef.current = targetRef.current;
         velRef.current = 0;
@@ -356,7 +468,13 @@ export default function AnimaBladeSlider({
         raf = requestAnimationFrame(tick);
         return;
       }
+      if (!parkedRef.current && r === lastReveal && posRef.current === lastPosition) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       parkedRef.current = false;
+      lastReveal = r;
+      lastPosition = posRef.current;
 
       if (stageRef.current) {
         const stageOp = smooth01(clamp(r / 0.28, 0, 1));
@@ -373,36 +491,14 @@ export default function AnimaBladeSlider({
           ctrlOp < 0.98 ? `blur(${((1 - ctrlOp) * 8).toFixed(1)}px)` : 'none';
       }
 
-      const stageW = stageRef.current?.clientWidth || 1280;
-      const cardW = cardRefs.current[0]?.offsetWidth || 448;
-      const compact = stageW < 860;
-      const finScale = compact ? 0.58 : 0.60;
-      const finHalfOuter = cardW * finScale * 0.16;
-      const leftFirst = compact
-        ? 200
-        : Math.round(cardW * 0.5 + finHalfOuter + Math.min(52, stageW * 0.038));
-      const rightFirst = compact ? 214 : leftFirst + 24;
-      const stackStep = compact
-        ? 36
-        : clamp(Math.round((stageW * 0.445 - rightFirst - finHalfOuter) / 2), 54, 86);
-      const centerShift = compact ? 0 : -10;
+      const single = mobile.matches;
       const pos = posRef.current;
-
-      // Anchor the #0A0A0C velvet shadow curtains right outside the ±3 resting spines
-      const halfStage = stageW * 0.5;
-      const leftOuterSpineX = halfStage + centerShift - (leftFirst + 2 * stackStep) - finHalfOuter;
-      const rightOuterSpineX = halfStage + centerShift + (rightFirst + 2 * stackStep) + finHalfOuter;
-      if (leftCurtainRef.current) {
-        const w = Math.max(84, Math.round(leftOuterSpineX + 24));
-        leftCurtainRef.current.style.width = `${w}px`;
-      }
-      if (rightCurtainRef.current) {
-        const w = Math.max(84, Math.round(stageW - rightOuterSpineX + 24));
-        rightCurtainRef.current.style.width = `${w}px`;
-      }
+      const centerIndex = ((Math.round(pos) % ringLen) + ringLen) % ringLen;
 
       // Center monolith unfolds slightly ahead on enter, and folds last after wings tuck in on exit
       const rCenter = easeOutCubic(clamp(r / 0.78, 0, 1));
+      // Hide the folded stack before the cover becomes translucent in either direction.
+      const wingReveal = smooth01((r - 0.39) / 0.27);
 
       for (let i = 0; i < ringLen; i++) {
         const el = cardRefs.current[i];
@@ -412,13 +508,33 @@ export default function AnimaBladeSlider({
         const abs = Math.abs(d);
         const sign = d < 0 ? -1 : 1;
 
-        if (abs > 4.35) {
+        if (covers) {
+          el.tabIndex = i === centerIndex ? 0 : -1;
+          el.setAttribute('aria-current', String(i === centerIndex));
+        }
+
+        if (single ? i !== centerIndex : abs > 4.35) {
           el.style.opacity = '0';
           el.style.visibility = 'hidden';
           el.style.pointerEvents = 'none';
           continue;
         }
 
+        // A single card turns in place. Swap faces only when it is edge-on,
+        // including during touch drags and wraparound.
+        if (single) {
+          const angle = 58 * (1 - rCenter) - 180 * d * rCenter;
+          el.style.visibility = 'visible';
+          el.style.transform = `translateZ(${-260 * (1 - rCenter)}px) rotateY(${angle}deg) scale(${0.86 + 0.14 * rCenter})`;
+          el.style.opacity = String(smooth01(r / 0.36));
+          el.style.pointerEvents = r > 0.72 ? 'auto' : 'none';
+          el.tabIndex = 0;
+          const front = frontRefs.current[i];
+          if (front) front.style.opacity = String(smooth01((rCenter - 0.28) / 0.62));
+          continue;
+        }
+
+        if (!covers) el.tabIndex = i < n ? 0 : -1;
         // Radial stagger: inner blades fan out before outer blades, and outer blades fold in first
         const wingLag = clamp((abs - 0.4) * 0.105, 0, 0.28);
         const rCard = easeOutCubic(clamp((r - wingLag) / (1 - wingLag), 0, 1));
@@ -428,34 +544,29 @@ export default function AnimaBladeSlider({
         const angleMix = abs < 0.5 ? rCenter : rCard;
         const angle = angleFolded + (angleOpen - angleFolded) * angleMix;
 
-        const firstSpan = d < 0 ? leftFirst : rightFirst;
-        let txOpen = centerShift;
-        if (abs <= 1) {
-          txOpen = centerShift + sign * (smooth01(abs) * firstSpan);
-        } else {
-          txOpen = centerShift + sign * (firstSpan + (abs - 1) * stackStep);
-        }
+        const firstSpan = d < 0 ? before : after;
+        const span = smooth01(abs) * firstSpan + Math.max(0, abs - 1) * stackStep;
+        const open = centerShift + sign * span;
 
         // Gathered prism stack in center depth when folded (r = 0)
-        const txFolded = centerShift + sign * Math.min(abs, 3) * 14;
-        const tx = txFolded + (txOpen - txFolded) * rCard;
+        const folded = centerShift + sign * Math.min(abs, 3) * 14;
+        const travel = (folded + (open - folded) * rCard).toFixed(2);
 
-        // Smooth glide across |d| = 3 -> 4.2 into the velvet side shadow curtains + subtle depth falloff
-        const curtainProgress = smooth01((abs - 3.0) / 1.15);
+        const edgeProgress = smooth01((abs - 3) / (covers ? 1 : 1.15));
         const tzFolded = abs < 0.5 ? -260 : -340 - Math.min(abs, 3.2) * 46;
-        const tz = tzFolded * (1 - rCard) - curtainProgress * 56;
+        const tz = tzFolded * (1 - rCard) - edgeProgress * 56;
         const rx = 5.5 * (1 - rCard);
 
         const scaleOpen = abs >= 1 ? finScale : 1 - (1 - finScale) * smooth01(abs);
-        const scale = scaleOpen * (0.86 + 0.14 * rCard) * (1 - curtainProgress * 0.06);
+        const scale = scaleOpen * (0.86 + 0.14 * rCard) * (1 - edgeProgress * 0.06);
 
-        const farOp = 1 - curtainProgress;
+        const fold = (1 - (1 - foldRatio) * smooth01(abs)).toFixed(3);
         const fanOp = smooth01(clamp((r - wingLag * 0.7) / 0.36, 0, 1));
-        const finalOp = farOp * fanOp;
+        const finalOp = (1 - edgeProgress) * fanOp;
         const zIdx = Math.round(80 - abs * 14);
 
         el.style.visibility = finalOp <= 0.002 ? 'hidden' : 'visible';
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        el.style.transform = `translate3d(${travel}px, 0, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)}) scaleX(${fold})`;
         el.style.opacity = finalOp.toFixed(3);
         el.style.zIndex = String(zIdx);
         el.style.pointerEvents = r > 0.72 && abs <= 3.15 && finalOp > 0.15 ? 'auto' : 'none';
@@ -464,49 +575,111 @@ export default function AnimaBladeSlider({
         // Front UI softly materializes as center monolith unfolds toward 0deg.
         const front = frontRefs.current[i];
         if (front) {
-          const stageWindow = 1 - smooth01((abs - 0.52) / 0.26);
+          const stageWindow = covers
+            ? 1 - smooth01((abs - 0.08) / 0.32)
+            : 1 - smooth01((abs - 0.52) / 0.26);
           const angleGuard = angle >= 88 ? 0 : clamp((88 - angle) / 10, 0, 1);
           const unfoldUi = smooth01(clamp((rCenter - 0.28) / 0.62, 0, 1));
-          front.style.opacity = (stageWindow * angleGuard * unfoldUi).toFixed(3);
+          const face = stageWindow * angleGuard * unfoldUi;
+          front.style.opacity = face.toFixed(3);
+          if (covers) el.style.setProperty('--wing-opacity', ((1 - face) * wingReveal).toFixed(3));
         }
       }
 
+      if (moveFocusRef.current && Math.round(pos) === targetRef.current) {
+        moveFocusRef.current = false;
+        cardRefs.current[centerIndex]?.focus({ preventScroll: true });
+      }
       raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [n, ringLen, revealRef]);
+    return () => {
+      cancelAnimationFrame(raf);
+      mobile.removeEventListener('change', measure);
+      resize.disconnect();
+    };
+  }, [n, ringLen, revealRef, covers]);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    dragStartRef.current = e.clientX;
+    if (!e.isPrimary || e.button !== 0 || !active) return;
     didDragRef.current = false;
+    if (controlsRef.current?.contains(e.target as Node)) return;
+    const singleCover = covers && window.matchMedia(SINGLE_CARD).matches;
+    if (singleCover) {
+      // Keep tracking the same gesture when the cover turns edge-on.
+      const cover = (e.target as Element).closest<HTMLElement>('.sg-refcard[aria-current="true"]');
+      if (!cover) return;
+      cover.setPointerCapture(e.pointerId);
+    }
+    if (e.pointerType !== 'mouse') setPaused(true);
+    const card = cardRefs.current[0];
+    dragStartRef.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      followPointer: e.pointerType !== 'mouse' || singleCover,
+      target: targetRef.current,
+      span: (card?.offsetWidth || 300) * 0.72,
+    };
   };
 
-  const onPointerUp = (e: React.PointerEvent) => {
-    if (dragStartRef.current === null) return;
-    const dx = e.clientX - dragStartRef.current;
+  const onPointerMove = (e: React.PointerEvent) => {
+    const start = dragStartRef.current;
+    if (!start || e.pointerId !== start.id || !start.followPointer) return;
+    const delta = e.clientX - start.x;
+    const cross = e.clientY - start.y;
+    if (!didDragRef.current && (Math.abs(delta) < 9 || Math.abs(delta) <= Math.abs(cross))) return;
+    didDragRef.current = true;
+    targetRef.current = start.target - clamp(delta / start.span, -1, 1);
+    posRef.current = targetRef.current;
+    velRef.current = 0;
+  };
+
+  const finishDrag = (e: React.PointerEvent, cancelled = false) => {
+    const start = dragStartRef.current;
+    if (!start || start.id !== e.pointerId) return;
     dragStartRef.current = null;
-    if (Math.abs(dx) > 12) didDragRef.current = true;
-    if (Math.abs(dx) > 44) stepTo(dx < 0 ? 1 : -1);
+    if (e.pointerType !== 'mouse') setPaused(false);
+    targetRef.current = start.target;
+    if (cancelled) return;
+    const delta = e.clientX - start.x;
+    const cross = e.clientY - start.y;
+    if (Math.max(Math.abs(delta), Math.abs(cross)) > 12) didDragRef.current = true;
+    if (Math.abs(delta) > Math.min(44, start.span * 0.21) && Math.abs(delta) > Math.abs(cross)) {
+      stepTo(delta < 0 ? 1 : -1);
+    }
   };
 
   return (
     <div
-      className="sg-refslider-root"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onPointerCancel={() => {
-        dragStartRef.current = null;
+      className={`sg-refslider-root${covers ? ' sg-cover-slider' : ''}${branding ? ' sg-brand-slider' : ''}`}
+      onKeyDown={(event) => {
+        if (!active || !covers) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        moveFocusRef.current = !!stageRef.current?.contains(event.target as Node);
+        stepTo(event.key === 'ArrowLeft' ? -1 : 1);
       }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setPaused(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') {
+          setPaused(false);
+          dragStartRef.current = null;
+        }
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(event) => finishDrag(event)}
+      onPointerCancel={(event) => finishDrag(event, true)}
     >
-      <div ref={stageRef} className="sg-refslider-stage">
-        {/* Optical #0A0A0C velvet side curtains: blades glide out from the right shadow and dissolve into the left shadow */}
-        <div ref={leftCurtainRef} aria-hidden="true" className="sg-refslider-curtain sg-refslider-curtain--left" />
-        <div ref={rightCurtainRef} aria-hidden="true" className="sg-refslider-curtain sg-refslider-curtain--right" />
-
+      <div
+        ref={stageRef}
+        className="sg-refslider-stage"
+        style={coverPlate ? { '--cover-plate': `url(${coverPlate})` } as React.CSSProperties : undefined}
+      >
         {ringItems.map((item, i) => (
           <div
             key={`${item.id}-slot-${i}`}
@@ -516,7 +689,8 @@ export default function AnimaBladeSlider({
             className="sg-refcard"
             role="button"
             tabIndex={i < n ? 0 : -1}
-            aria-label={item.title}
+            aria-label={item.kind === 'presentation' ? `${item.title}, ${slideCount(item.slides.length)}` : item.title}
+            aria-haspopup={covers ? 'dialog' : undefined}
             onClick={() => {
               if (didDragRef.current) {
                 didDragRef.current = false;
@@ -534,7 +708,11 @@ export default function AnimaBladeSlider({
             {/* Analytical 2D Gaussian tilt-shift surface:
                 0px sharp left spine & corners -> smooth continuous blur across top/bottom/right with zero strip seams */}
             {textures[item.id] ? (
-              <img
+              <Image
+                width={360}
+                height={340}
+                unoptimized
+                loading="eager"
                 src={textures[item.id]}
                 alt=""
                 aria-hidden="true"
@@ -551,125 +729,148 @@ export default function AnimaBladeSlider({
               />
             )}
 
-            {/* Unified front-plane header + frosted glass UI (0% opacity when docked in side stacks!) */}
-            <div
-              ref={(el) => {
-                frontRefs.current[i] = el;
-              }}
-              className="sg-refcard-front"
-            >
-              <div className="sg-refcard-header">
-                <span className="sg-refcard-badge">
-                  <Glyph name={item.icon} size={15} />
-                </span>
-                <span className="sg-refcard-heading">{item.title}</span>
+            {item.kind === 'product' || item.kind === 'film' ? (
+              <div ref={(el) => { frontRefs.current[i] = el; }} className="sg-cover-face sg-brand-face" data-brand={item.id}>
+                <BrandCover item={item} />
               </div>
+            ) : item.kind === 'presentation' ? (
+              <div ref={(el) => { frontRefs.current[i] = el; }} className="sg-cover-face">
+                <CoverPlate src={slideSrc(item, 0)} />
+                <Image
+                  src={slideSrc(item, 0)}
+                  alt={item.slides[0]}
+                  width={1920}
+                  height={1080}
+                  className="sg-cover-image"
+                  unoptimized
+                  draggable={false}
+                />
+                <div className="sg-cover-caption">
+                  <span>{item.title}</span>
+                  <span>{slideCount(item.slides.length)}</span>
+                  <span>Смотреть <ArrowUpRight weight="bold" aria-hidden="true" /></span>
+                </div>
+              </div>
+            ) : (
+              <div
+                ref={(el) => {
+                  frontRefs.current[i] = el;
+                }}
+                className="sg-refcard-front"
+              >
+                <div className="sg-refcard-header">
+                  <span className="sg-refcard-badge">
+                    <Glyph name={item.icon} size={15} />
+                  </span>
+                  <span className="sg-refcard-heading">{item.title}</span>
+                </div>
 
-              <div className="sg-refcard-glass">
-                {/* 1. 2x2 App Tiles — exact Reference Screenshot 2 layout (clean icon top-left, 1-line title bottom-left, micro-glyphs bottom-right) */}
-                {item.kind === 'apps' && item.apps && (
-                  <div className="sg-ref-apps">
-                    {item.apps.map((app) => (
-                      <div key={app.name} className="sg-ref-app-cell">
-                        <div className="sg-ref-app-glyph">
-                          <Glyph name={app.icon} size={22} />
-                        </div>
-                        <div className="sg-ref-app-foot">
-                          <span className="sg-ref-app-name">{app.name}</span>
-                          <span className="sg-ref-app-micro" aria-hidden="true">
-                            <SquaresFour size={10} weight="regular" />
-                            <i />
-                            <ShieldCheck size={10} weight="regular" />
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* 2. 3-Column Table — exact Reference Screenshot 1 layout */}
-                {item.kind === 'table' && item.table && (
-                  <div className="sg-ref-table">
-                    <div className="sg-ref-thead">
-                      <span>{item.table.col1}</span>
-                      <span>{item.table.col2}</span>
-                      <span>{item.table.col3}</span>
-                    </div>
-                    {item.table.rows.map((r) => (
-                      <div key={r.id} className="sg-ref-trow">
-                        <span className="sg-ref-tid">
-                          <GearSix size={13} weight="regular" style={{ opacity: 0.8, flexShrink: 0 }} />
-                          <span>{r.id}</span>
-                        </span>
-                        <span>
-                          <em className={`sg-ref-pill${r.open ? ' is-open' : ''}`}>{r.status}</em>
-                        </span>
-                        <span className="sg-ref-tcat">
-                          <CheckCircle size={13} weight="duotone" style={{ opacity: 0.82, flexShrink: 0 }} />
-                          <span>{r.cat}</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* 3. Rule Flow — exact 00:01 layout */}
-                {item.kind === 'flow' && item.flow && (
-                  <div className="sg-ref-flow">
-                    <div className="sg-ref-flow-head">
-                      <span className="sg-ref-flow-kw">{item.flow.rule}</span>
-                      <span className="sg-ref-flow-chip">{item.flow.target}</span>
-                    </div>
-                    <div className="sg-ref-flow-list">
-                      {item.flow.items.map((it) => (
-                        <div key={it.name} className="sg-ref-flow-item">
-                          <span className="sg-ref-flow-ico">
-                            <Glyph name={item.icon} size={14} />
-                          </span>
-                          <div className="sg-ref-flow-copy">
-                            <strong>{it.name}</strong>
-                            <small>{it.desc}</small>
+                <div className="sg-refcard-glass">
+                  {/* 1. 2x2 App Tiles — exact Reference Screenshot 2 layout (clean icon top-left, 1-line title bottom-left, micro-glyphs bottom-right) */}
+                  {item.kind === 'apps' && item.apps && (
+                    <div className="sg-ref-apps">
+                      {item.apps.map((app) => (
+                        <div key={app.name} className="sg-ref-app-cell">
+                          <div className="sg-ref-app-glyph">
+                            <Glyph name={app.icon} size={22} />
                           </div>
-                          <span className="sg-ref-flow-dots">
-                            <i /><i />
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="sg-ref-flow-else">
-                      <span className="sg-ref-flow-kw">итог</span>
-                      <span className="sg-ref-flow-else-txt">{item.flow.elseTarget}</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* 4. Segmented Bars + Stacked Boxes — exact Screenshot 1 right / 00:06 layout */}
-                {item.kind === 'bars' && item.bars && (
-                  <div className="sg-ref-bars-wrap">
-                    <div className="sg-ref-bars-col">
-                      {item.bars.metrics.map((m) => (
-                        <div key={m.label} className="sg-ref-metric">
-                          <span className="sg-ref-metric-lbl">{m.label}</span>
-                          <div className="sg-ref-segments">
-                            {[0, 1, 2, 3, 4].map((k) => (
-                              <i key={k} className={k < m.filled ? 'is-on' : ''} />
-                            ))}
+                          <div className="sg-ref-app-foot">
+                            <span className="sg-ref-app-name">{app.name}</span>
+                            <span className="sg-ref-app-micro" aria-hidden="true">
+                              <SquaresFour size={10} weight="regular" />
+                              <i />
+                              <ShieldCheck size={10} weight="regular" />
+                            </span>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="sg-ref-boxes-col">
-                      {item.bars.boxes.map((b) => (
-                        <div key={b.title} className="sg-ref-sidebox">
-                          <strong>{b.title}</strong>
-                          <small>{b.sub}</small>
+                  )}
+
+                  {/* 2. 3-Column Table — exact Reference Screenshot 1 layout */}
+                  {item.kind === 'table' && item.table && (
+                    <div className="sg-ref-table">
+                      <div className="sg-ref-thead">
+                        <span>{item.table.col1}</span>
+                        <span>{item.table.col2}</span>
+                        <span>{item.table.col3}</span>
+                      </div>
+                      {item.table.rows.map((r) => (
+                        <div key={r.id} className="sg-ref-trow">
+                          <span className="sg-ref-tid">
+                            <GearSix size={13} weight="regular" style={{ opacity: 0.8, flexShrink: 0 }} />
+                            <span>{r.id}</span>
+                          </span>
+                          <span>
+                            <em className={`sg-ref-pill${r.open ? ' is-open' : ''}`}>{r.status}</em>
+                          </span>
+                          <span className="sg-ref-tcat">
+                            <CheckCircle size={13} weight="duotone" style={{ opacity: 0.82, flexShrink: 0 }} />
+                            <span>{r.cat}</span>
+                          </span>
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
+                  )}
+
+                  {/* 3. Rule Flow — exact 00:01 layout */}
+                  {item.kind === 'flow' && item.flow && (
+                    <div className="sg-ref-flow">
+                      <div className="sg-ref-flow-head">
+                        <span className="sg-ref-flow-kw">{item.flow.rule}</span>
+                        <span className="sg-ref-flow-chip">{item.flow.target}</span>
+                      </div>
+                      <div className="sg-ref-flow-list">
+                        {item.flow.items.map((it) => (
+                          <div key={it.name} className="sg-ref-flow-item">
+                            <span className="sg-ref-flow-ico">
+                              <Glyph name={item.icon} size={14} />
+                            </span>
+                            <div className="sg-ref-flow-copy">
+                              <strong>{it.name}</strong>
+                              <small>{it.desc}</small>
+                            </div>
+                            <span className="sg-ref-flow-dots">
+                              <i /><i />
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="sg-ref-flow-else">
+                        <span className="sg-ref-flow-kw">итог</span>
+                        <span className="sg-ref-flow-else-txt">{item.flow.elseTarget}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 4. Segmented Bars + Stacked Boxes — exact Screenshot 1 right / 00:06 layout */}
+                  {item.kind === 'bars' && item.bars && (
+                    <div className="sg-ref-bars-wrap">
+                      <div className="sg-ref-bars-col">
+                        {item.bars.metrics.map((m) => (
+                          <div key={m.label} className="sg-ref-metric">
+                            <span className="sg-ref-metric-lbl">{m.label}</span>
+                            <div className="sg-ref-segments">
+                              {[0, 1, 2, 3, 4].map((k) => (
+                                <i key={k} className={k < m.filled ? 'is-on' : ''} />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="sg-ref-boxes-col">
+                        {item.bars.boxes.map((b) => (
+                          <div key={b.title} className="sg-ref-sidebox">
+                            <strong>{b.title}</strong>
+                            <small>{b.sub}</small>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         ))}
       </div>
@@ -679,7 +880,7 @@ export default function AnimaBladeSlider({
         className="sg-anima-controls"
         style={
           {
-            '--slide-accent': items[displayIndex]?.cMid ?? '#5CF4FF',
+            '--slide-accent': current?.kind === 'presentation' ? current.accent : current?.cMid,
           } as React.CSSProperties
         }
         onPointerMove={(e) => {
@@ -698,12 +899,12 @@ export default function AnimaBladeSlider({
           type="button"
           className="sg-anima-nav-btn"
           onClick={() => stepTo(-1)}
-          aria-label="Предыдущий слайд"
+          aria-label={presentations ? 'Предыдущая презентация' : 'Предыдущий слайд'}
         >
           <ArrowLeft size={15} weight="bold" />
         </button>
 
-        <div className="sg-anima-dots" role="tablist" aria-label="Слайды раздела">
+        <div className="sg-anima-dots" role="tablist" aria-label={presentations ? 'Презентации' : branding ? 'Брендирование' : 'Слайды раздела'}>
           {items.map((item, i) => {
             const isCurr = i === displayIndex;
             return (
@@ -735,7 +936,7 @@ export default function AnimaBladeSlider({
           type="button"
           className="sg-anima-nav-btn"
           onClick={() => stepTo(1)}
-          aria-label="Следующий слайд"
+          aria-label={presentations ? 'Следующая презентация' : 'Следующий слайд'}
         >
           <ArrowRight size={15} weight="bold" />
         </button>

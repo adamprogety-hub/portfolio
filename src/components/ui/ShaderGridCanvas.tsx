@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { GRID } from '@/data/chapters';
+import { contactPose, contactTiles, smoothStep } from './contactTiles';
 
 export interface GridCameraState {
   camScale: number;     // 1.0 = single tile fills viewport, 3.3 = full 3x3 grid
@@ -11,9 +13,9 @@ export interface GridCameraState {
   focusRow: number;     // 0..2 (0 = top, 2 = bottom)
   dimSiblings: number;  // 0 = all bright, 1 = siblings dimmed deeply
   cornerRadius: number; // 0 = sharp full-bleed, ~0.048 = rounded cards
-  gap: number;          // gutter in tile units (~0.065)
   opacity: number;      // 0..1 global shader fade
-  windowFade: number;   // 0..1 internal overlay for center card
+  contact: number;      // 0..1 pull back from the last chapter, then separate the tiles
+  sceneScale: number;   // background depth while the inquiry is in focus
 }
 
 export interface TileOverlayRect {
@@ -33,11 +35,36 @@ interface ShaderGridCanvasProps {
 }
 
 const VERTEX = `#version 300 es
-in vec2 aPos;
+uniform vec2 uResolution;
+uniform float uCamScale;
+uniform float uSceneScale;
+uniform highp int uTile; // -1 draws the whole grid
+uniform vec4 uCard;     // projected centre, distance, defocus radius
+uniform vec4 uPose;     // Euler angles, opacity
 out vec2 vUv;
+
+mat2 rotateBy(float angle) {
+  float c = cos(angle), s = sin(angle);
+  return mat2(c, s, -s, c);
+}
+
 void main() {
-  vUv = aPos * 0.5 + 0.5;
-  gl_Position = vec4(aPos, 0.0, 1.0);
+  vec2 uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));
+  if (uTile < 0) {
+    vUv = uv;
+    gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
+    return;
+  }
+
+  // Extend the geometry past the rounded edge to carry its out-of-focus halo.
+  vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
+  vUv = 0.5 + (uv - 0.5) * (1.04 + 2.0 * uCard.w);
+  vec3 p = vec3((vUv - 0.5) * aspect / uCamScale, 0.0);
+  p.yz = rotateBy(uPose.x) * p.yz;
+  p.xz = rotateBy(uPose.y) * p.xz;
+  p.xy = rotateBy(uPose.z) * p.xy;
+  float perspective = min(0.7, 1.5 / aspect.x);
+  gl_Position = vec4(2.0 * uSceneScale * (uCard.xy * uCard.z + p.xy / aspect), 0.0, uCard.z - p.z * perspective);
 }`;
 
 // Single-pass WebGL2 3x3 grid of 9 distinct, sculptural, grainy 3D cloth-fold shaders.
@@ -51,8 +78,12 @@ in vec2 vUv;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec2 uPointer;
+uniform highp int uTile;
+uniform vec4 uCard;
+uniform vec4 uPose;
 
 uniform float uCamScale;
+uniform float uSceneScale;
 uniform float uCamRot;
 uniform vec2 uCamOffset;
 uniform vec2 uFocusTile; // (col, row) where row 0 is top, 2 is bottom
@@ -284,7 +315,10 @@ void main() {
   vec2 aspectVec = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
 
   // World position in tile units (center tile (1,1) spans [-0.5, 0.5] x [-0.5, 0.5])
-  vec2 centered = vUv - 0.5;
+  // Pull the gallery back inside the viewport. For the full-bleed hero,
+  // extend its procedural fabric instead of exposing neighbouring tiles.
+  float fabricScale = mix(uSceneScale, 1.0, smoothstep(1.0, 1.4, uCamScale));
+  vec2 centered = (vUv - 0.5) * (fabricScale / uSceneScale);
   // Rotate in aspect-corrected space so tilted rectangles stay perfectly rectangular!
   vec2 phys = centered * aspectVec;
   float cr = cos(-uCamRot);
@@ -302,8 +336,14 @@ void main() {
   // Convert GL row (+Y up -> top row is +1, bottom row is -1) into logical col/row (0..2)
   int col = int(cellIdxFloat.x) + 1;
   int row = 1 - int(cellIdxFloat.y);
+  if (uTile >= 0) {
+    localCentered = vUv - 0.5;
+    col = uTile % 3;
+    row = uTile / 3;
+  }
 
   vec3 color = bgObsidian;
+  float alpha = uTile < 0 ? 1.0 : 0.0;
   float grainAmp = 0.016; // Whisper-soft noise in dark void so #0A0A0C stays rich obsidian
 
   if (col >= 0 && col <= 2 && row >= 0 && row <= 2) {
@@ -315,16 +355,20 @@ void main() {
     float r = uCornerRadius * min(aspectVec.x, aspectVec.y);
     float d = roundedBoxSDF(pBox, boxHalf, r);
     float aa = max((uCamScale * 1.15) / max(uResolution.y, 1.0), 0.0018);
+    if (uTile >= 0) aa = max(aa * uCard.z, uCard.w * min(aspectVec.x, 1.0));
     float mask = 1.0 - smoothstep(-aa, aa, d);
 
     if (mask > 0.001) {
       float defocus = 1.0 - smoothstep(0.08, 0.98, clamp(uOpacity, 0.0, 1.0));
-      vec2 localUv = localCentered + 0.5;
-      vec3 tileCol = shadeTile(localUv, aspectVec, id, uTime, uPointer, defocus);
+      if (uTile >= 0) defocus = max(defocus, smoothstep(0.0, 0.27, uCard.w));
+      vec2 localUv = localCentered / fabricScale + 0.5;
+      // Preserve the scale of the folds on the short axis in portrait too.
+      vec2 shaderAspect = aspectVec / min(aspectVec.x, 1.0);
+      vec3 tileCol = shadeTile(localUv, shaderAspect, id, uTime, uPointer, defocus);
 
       // Subtle inner hairline rim for crisp optical card edges when zoomed out
       float rim = smoothstep(-0.012, -0.0015, d) * smoothstep(0.0, 0.04, uCornerRadius);
-      tileCol += vec3(rim * 0.05);
+      tileCol += vec3(rim * 0.05 * (1.0 - defocus));
 
       // Dim non-focus siblings smoothly during lock-ins
       float distFocus = abs(float(col) - uFocusTile.x) + abs(float(row) - uFocusTile.y);
@@ -335,7 +379,12 @@ void main() {
       // Tactile dual-layer matte frosted-glass grain inside cards, softens cleanly during optical dissolve
       grainAmp = mix(0.012, mix(0.026, 0.118, mix(1.0, isFocus, uDimSiblings)), mask) * mix(1.0, 0.32, defocus);
 
-      color = mix(bgObsidian, tileCol, mask);
+      if (uTile >= 0) {
+        alpha = mask * uPose.w;
+        color = tileCol;
+      } else {
+        color = mix(bgObsidian, tileCol, mask);
+      }
     }
   }
 
@@ -346,7 +395,7 @@ void main() {
   color = clamp(color + grain, 0.0, 1.0);
 
   vec3 finalCol = mix(bgObsidian, color, clamp(uOpacity, 0.0, 1.0));
-  outColor = vec4(finalCol, 1.0);
+  outColor = vec4(finalCol, alpha);
 }`;
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -366,9 +415,11 @@ export default function ShaderGridCanvas({
 }: ShaderGridCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroColorsRef = useRef(heroColors);
-  heroColorsRef.current = heroColors;
   const onFocusRectRef = useRef(onFocusRect);
-  onFocusRectRef.current = onFocusRect;
+  useEffect(() => {
+    heroColorsRef.current = heroColors;
+    onFocusRectRef.current = onFocusRect;
+  }, [heroColors, onFocusRect]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -386,6 +437,7 @@ export default function ShaderGridCanvas({
       gl.shaderSource(s, src);
       gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(s));
         gl.deleteShader(s);
         return null;
       }
@@ -398,25 +450,26 @@ export default function ShaderGridCanvas({
     if (!vs || !fs || !prog) return;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, 'aPos');
     gl.linkProgram(prog);
     gl.deleteShader(vs);
     gl.deleteShader(fs);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-
-    const vao = gl.createVertexArray();
-    const buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error(gl.getProgramInfoLog(prog));
+      gl.deleteProgram(prog);
+      return;
+    }
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const loc = {
       res: gl.getUniformLocation(prog, 'uResolution'),
       time: gl.getUniformLocation(prog, 'uTime'),
       ptr: gl.getUniformLocation(prog, 'uPointer'),
+      tile: gl.getUniformLocation(prog, 'uTile'),
+      card: gl.getUniformLocation(prog, 'uCard'),
+      pose: gl.getUniformLocation(prog, 'uPose'),
       camScale: gl.getUniformLocation(prog, 'uCamScale'),
+      sceneScale: gl.getUniformLocation(prog, 'uSceneScale'),
       camRot: gl.getUniformLocation(prog, 'uCamRot'),
       camOffset: gl.getUniformLocation(prog, 'uCamOffset'),
       focusTile: gl.getUniformLocation(prog, 'uFocusTile'),
@@ -438,6 +491,8 @@ export default function ShaderGridCanvas({
     let time = 3.2;
     let last = 0;
     let visible = true;
+    let cleared = false;
+    gl.clearColor(10 / 255, 10 / 255, 12 / 255, 1);
     let cssW = 1440;
     let cssH = 900;
 
@@ -447,13 +502,22 @@ export default function ShaderGridCanvas({
       cssW = Math.max(1, parent.clientWidth);
       cssH = Math.max(1, parent.clientHeight);
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cleared = false;
       canvas.width = Math.max(1, Math.round(cssW * dpr));
       canvas.height = Math.max(1, Math.round(cssH * dpr));
     };
 
-    const onMove = (e: PointerEvent) => {
+    const onMove = (e: PointerEvent | Touch) => {
       ptr.tx = Math.max(0, Math.min(1, e.clientX / Math.max(window.innerWidth, 1)));
       ptr.ty = Math.max(0, Math.min(1, 1 - e.clientY / Math.max(window.innerHeight, 1)));
+    };
+
+    // Native scrolling cancels pointermove. Follow the finger passively and
+    // ease back to neutral when it lifts without taking over the gesture.
+    const onTouch = (e: TouchEvent) => {
+      if (cameraRef.current.contact <= 0) return;
+      if (e.touches.length === 1) onMove(e.touches[0]);
+      else ptr.tx = ptr.ty = 0.5;
     };
 
     const loop = (now: number) => {
@@ -461,7 +525,9 @@ export default function ShaderGridCanvas({
       if (!visible || document.hidden) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      time += dt;
+      const cam = cameraRef.current;
+      const still = reducedMotion.matches && cam.contact > 0;
+      if (!still) time += dt;
 
       const t1 = hexToRgb(heroColorsRef.current[0]);
       const t2 = hexToRgb(heroColorsRef.current[1]);
@@ -472,29 +538,54 @@ export default function ShaderGridCanvas({
         curC2[i] += (t2[i] - curC2[i]) * lerp;
         curC3[i] += (t3[i] - curC3[i]) * lerp;
       }
-      ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3.0));
-      ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3.0));
+      if (!still) {
+        ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3.0));
+        ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3.0));
+      }
 
-      const cam = cameraRef.current;
+      // The grid is fully dissolved while the 3D slider is open.
+      if (cam.opacity === 0 && !onFocusRectRef.current) {
+        if (!cleared) gl.clear(gl.COLOR_BUFFER_BIT);
+        cleared = true;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      cleared = false;
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(prog);
-      gl.bindVertexArray(vao);
+      const pull = smoothStep(cam.contact / 0.32);
+      const spread = (cam.contact - 0.38) / 0.56;
       gl.uniform2f(loc.res, canvas.width, canvas.height);
       gl.uniform1f(loc.time, time);
       gl.uniform2f(loc.ptr, ptr.x, ptr.y);
-      gl.uniform1f(loc.camScale, cam.camScale);
-      gl.uniform1f(loc.camRot, cam.camRot);
-      gl.uniform2f(loc.camOffset, cam.camOffsetX, cam.camOffsetY);
+      gl.uniform1f(loc.camScale, cam.camScale + (GRID.scale - cam.camScale) * pull);
+      gl.uniform1f(loc.sceneScale, cam.sceneScale);
+      gl.uniform1f(loc.camRot, cam.camRot + (GRID.tilt - cam.camRot) * pull);
+      gl.uniform2f(loc.camOffset, cam.camOffsetX * (1 - pull), cam.camOffsetY * (1 - pull));
       gl.uniform2f(loc.focusTile, cam.focusCol, cam.focusRow);
       gl.uniform1f(loc.dimSiblings, cam.dimSiblings);
-      gl.uniform1f(loc.cornerRadius, cam.cornerRadius);
-      gl.uniform1f(loc.gap, cam.gap);
+      gl.uniform1f(loc.cornerRadius, cam.cornerRadius + (GRID.radius - cam.cornerRadius) * pull);
+      gl.uniform1f(loc.gap, GRID.gap);
       gl.uniform1f(loc.opacity, cam.opacity);
       gl.uniform3fv(loc.c1, curC1);
       gl.uniform3fv(loc.c2, curC2);
       gl.uniform3fv(loc.c3, curC3);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (spread <= 0) {
+        gl.uniform1i(loc.tile, -1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        for (const tile of contactTiles) {
+          const pose = contactPose(tile, spread, cssW, cssH, time, ptr, still);
+          gl.uniform1i(loc.tile, tile.id);
+          gl.uniform4f(loc.card, pose.x, pose.y, pose.distance, pose.blur);
+          gl.uniform4f(loc.pose, pose.rx, pose.ry, pose.rz, pose.alpha);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        gl.disable(gl.BLEND);
+      }
 
       // Compute exact screen rect of center tile (1,1) for pixel-locked macOS window overlay
       if (onFocusRectRef.current) {
@@ -512,16 +603,24 @@ export default function ShaderGridCanvas({
     const ro = new ResizeObserver(resize);
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
-    const io = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      if (visible && !raf) {
+    const wake = () => {
+      if (visible && !document.hidden && !raf) {
         last = 0;
         raf = requestAnimationFrame(loop);
       }
+    };
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      wake();
     });
     io.observe(canvas);
 
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pointerdown', onMove, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    window.addEventListener('touchend', onTouch, { passive: true });
+    window.addEventListener('touchcancel', onTouch, { passive: true });
     resize();
     raf = requestAnimationFrame(loop);
 
@@ -529,10 +628,13 @@ export default function ShaderGridCanvas({
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('pointerdown', onMove);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('touchend', onTouch);
+      window.removeEventListener('touchcancel', onTouch);
       gl.deleteProgram(prog);
-      gl.deleteBuffer(buf);
-      gl.deleteVertexArray(vao);
     };
   }, [cameraRef]);
 

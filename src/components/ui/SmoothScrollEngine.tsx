@@ -116,10 +116,17 @@ export default function SmoothScrollEngine() {
         .to(blurLayer, { opacity: 0, duration: 0.26, ease: 'power2.out' }, 0.35);
     };
 
+    // Cancel any wheel momentum still carrying the site past the selected cover.
+    const onReader = (event: Event) => {
+      if ((event as CustomEvent<boolean>).detail) lenis.stop();
+      else lenis.start();
+    };
+    window.addEventListener('portfolio:reader', onReader);
     window.addEventListener('portfolio:scrollTo', onScrollTo);
 
     return () => {
       warpTlRef.current?.kill();
+      window.removeEventListener('portfolio:reader', onReader);
       window.removeEventListener('portfolio:scrollTo', onScrollTo);
       ctx.revert();
       gsap.ticker.remove(tick);

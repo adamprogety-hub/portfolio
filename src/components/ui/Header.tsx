@@ -2,28 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-
-interface IslandChapter {
-  id: 'presentations' | 'web' | 'brandbook' | 'branding' | 'опыт';
-  num: string;
-  title: string;
-  accent: string;
-  idx: number;
-}
-
-const ISLAND_CHAPTERS: IslandChapter[] = [
-  { id: 'presentations', num: '01', title: 'Презентации', accent: '#FF8FA8', idx: 0 },
-  { id: 'web', num: '02', title: 'Веб', accent: '#7CD4FD', idx: 1 },
-  { id: 'brandbook', num: '03', title: 'Брендбук', accent: '#C98BB9', idx: 2 },
-  { id: 'branding', num: '04', title: 'Брендирование', accent: '#F5A66C', idx: 3 },
-  { id: 'опыт', num: '05', title: 'Опыт', accent: '#6EE7B7', idx: 4 },
-];
-
-// Matches UnifiedPortfolioExperience timeline constants:
-// HERO_END = 0.068, CH_FULL_DUR = 0.194, open 3D-fan slider plateau center = s + 0.104
-const HERO_END = 0.068;
-const CH_FULL_DUR = 0.194;
-const SLIDER_PLATEAU_OFFSET = 0.104;
+import { List, X } from '@phosphor-icons/react';
+import { CHAPTERS, chapterProgress, sceneDistance } from '@/data/chapters';
 
 export default function Header() {
   const [chapterTitle, setChapterTitle] = useState<string | null>(null);
@@ -31,6 +11,7 @@ export default function Header() {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [measured, setMeasured] = useState(false);
 
+  const anchorRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const collapseTimerRef = useRef<number | null>(null);
 
@@ -41,9 +22,9 @@ export default function Header() {
     mass: 0.72,
   });
 
-  const activeChapter = ISLAND_CHAPTERS.find((c) => c.title === chapterTitle) ?? null;
+  const activeChapter = CHAPTERS.find((c) => c.title === chapterTitle) ?? null;
   const previewChapter =
-    hoveredIdx !== null ? ISLAND_CHAPTERS[hoveredIdx] ?? null : activeChapter;
+    hoveredIdx !== null ? CHAPTERS[hoveredIdx] ?? null : activeChapter;
   const islandAccent = previewChapter?.accent ?? '#FFFFFF';
 
   useEffect(() => {
@@ -104,6 +85,28 @@ export default function Header() {
     }, 90);
   };
 
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = () => {
+      setExpanded(false);
+      setHoveredIdx(null);
+    };
+    const onOutside = (event: PointerEvent) => {
+      if (!anchorRef.current?.contains(event.target as Node)) dismiss();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismiss();
+    };
+    window.addEventListener('pointerdown', onOutside);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('touchmove', dismiss, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onOutside);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('touchmove', dismiss);
+    };
+  }, [expanded]);
+
   const scrollToHero = (e: React.MouseEvent) => {
     e.preventDefault();
     setExpanded(false);
@@ -113,26 +116,13 @@ export default function Header() {
     );
   };
 
-  const jumpToChapter = (ch: IslandChapter) => {
+  const jumpToChapter = (idx: number) => {
     setExpanded(false);
     setHoveredIdx(null);
 
-    if (window.innerWidth <= 900) {
-      const mobEl = document.getElementById(`mobile-${ch.id}`);
-      if (mobEl) {
-        const y = mobEl.getBoundingClientRect().top + window.scrollY - 68;
-        window.dispatchEvent(
-          new CustomEvent('portfolio:scrollTo', { detail: { y: Math.max(0, y), duration: 1.1 } })
-        );
-      }
-      return;
-    }
-
     const track = document.getElementById('hero');
     if (!track) return;
-    const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-    const progress = HERO_END + ch.idx * CH_FULL_DUR + SLIDER_PLATEAU_OFFSET;
-    const y = track.offsetTop + progress * maxScroll;
+    const y = track.offsetTop + chapterProgress(idx) * sceneDistance(track);
 
     window.dispatchEvent(
       new CustomEvent('portfolio:scrollTo', { detail: { y, duration: 1.3 } })
@@ -143,8 +133,13 @@ export default function Header() {
     <header className="sg-island-header">
       <div
         className="sg-island-anchor"
-        onMouseEnter={openIsland}
-        onMouseLeave={closeIsland}
+        ref={anchorRef}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') openIsland();
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') closeIsland();
+        }}
       >
         <motion.div
           className={`sg-island-shell${expanded ? ' is-expanded' : ''}`}
@@ -170,7 +165,9 @@ export default function Header() {
             <a
               href="#hero"
               onClick={scrollToHero}
-              onFocus={openIsland}
+              onFocus={(event) => {
+                if (event.currentTarget.matches(':focus-visible')) openIsland();
+              }}
               className="sg-island-brand"
             >
               Илья Хаймин
@@ -188,22 +185,25 @@ export default function Header() {
                   transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
                 >
                   <span className="sg-island-sep" aria-hidden="true" />
-                  {ISLAND_CHAPTERS.map((ch) => {
+                  {CHAPTERS.map((ch, idx) => {
                     const isHighlighted =
                       hoveredIdx !== null
-                        ? hoveredIdx === ch.idx
+                        ? hoveredIdx === idx
                         : activeChapter?.id === ch.id;
                     return (
                       <button
                         key={ch.id}
                         type="button"
                         className={`sg-island-idx-btn${isHighlighted ? ' is-active' : ''}`}
-                        onMouseEnter={() => setHoveredIdx(ch.idx)}
+                        onPointerDown={() => setHoveredIdx(idx)}
+                        onPointerEnter={(event) => {
+                          if (event.pointerType === 'mouse') setHoveredIdx(idx);
+                        }}
                         onFocus={() => {
                           openIsland();
-                          setHoveredIdx(ch.idx);
+                          setHoveredIdx(idx);
                         }}
-                        onClick={() => jumpToChapter(ch)}
+                        onClick={() => jumpToChapter(idx)}
                         aria-label={`${ch.num} ${ch.title}`}
                       >
                         {isHighlighted && (
@@ -247,10 +247,19 @@ export default function Header() {
                 </motion.div>
               ) : null}
             </AnimatePresence>
+            <button
+              type="button"
+              className="sg-island-toggle"
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Закрыть меню разделов' : 'Открыть меню разделов'}
+              onClick={() => expanded ? closeIsland() : openIsland()}
+            >
+              {expanded ? <X size={18} /> : <List size={18} />}
+            </button>
           </div>
         </motion.div>
 
-        {/* Whisper-soft Liquid Glass preview badge below the island when hovering 01–05 */}
+        {/* Chapter preview for the highlighted menu item */}
         <AnimatePresence>
           {expanded && previewChapter && (
             <motion.div
