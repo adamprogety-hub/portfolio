@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -20,7 +20,7 @@ import {
   SquaresFour,
 } from '@phosphor-icons/react';
 import type { AnimaCase, AnimaSlideItem } from '@/data/chapterSlides';
-import { slideSrc } from '@/data/presentations';
+import { slideSrc, type Presentation } from '@/data/presentations';
 import { COLLECTION, type BrandItem } from '@/data/branding';
 
 export type { AnimaSlideItem };
@@ -53,12 +53,17 @@ function Glyph({
   }
 }
 
+export interface SliderReveal {
+  current: number;
+  requestFrame?: () => void;
+}
+
 interface AnimaBladeSliderProps {
   items: AnimaSlideItem[];
   active: boolean;
   autoplayMs?: number;
   /** Continuous 0..1 scroll-scrubbed progress: 0 = folded deck in depth, 1 = open 3+1+3 3D fan */
-  revealRef?: React.MutableRefObject<number>;
+  revealRef?: SliderReveal;
   onSelectCase: (item: AnimaSlideItem, card: HTMLElement) => void;
 }
 
@@ -92,7 +97,24 @@ function CoverPlate({ src }: { src: string }) {
   );
 }
 
-function BrandCover({ item }: { item: BrandItem }) {
+// Display index changes affect the counter and tabs, not the artwork.
+const PresentationCover = memo(function PresentationCover({ item }: { item: Presentation }) {
+  const src = slideSrc(item, 0);
+  return (
+    <>
+      <CoverPlate src={src} />
+      <Image src={src} alt={item.slides[0]} width={1920} height={1080}
+        className="sg-cover-image" unoptimized draggable={false} />
+      <div className="sg-cover-caption">
+        <span>{item.title}</span>
+        <span>{slideCount(item.slides.length)}</span>
+        <span>Смотреть <ArrowUpRight weight="bold" aria-hidden="true" /></span>
+      </div>
+    </>
+  );
+});
+
+const BrandCover = memo(function BrandCover({ item }: { item: BrandItem }) {
   const film = item.kind === 'film';
   const source = film ? `${COLLECTION}/gifts.jpg` : `${COLLECTION}/${item.id}/${item.shots[0][0]}.webp`;
   return (
@@ -118,7 +140,7 @@ function BrandCover({ item }: { item: BrandItem }) {
       </div>
     </>
   );
-}
+});
 
 // Landscape artwork is wider than the other cards. Narrow only the folded
 // wings so the three blurred edges on each side still fit in the viewport.
@@ -288,7 +310,7 @@ function computeAngleDeg(d: number): number {
   return 107;
 }
 
-export default function AnimaBladeSlider({
+function AnimaBladeSlider({
   items,
   active,
   autoplayMs = 4600,
@@ -302,12 +324,14 @@ export default function AnimaBladeSlider({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLSpanElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const frontRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const posRef = useRef(0);
   const velRef = useRef(0);
   const targetRef = useRef(0);
+  const requestFrame = useRef<(() => void) | null>(null);
   const moveFocusRef = useRef(false);
   const parkedRef = useRef(false);
   const dragStartRef = useRef<{
@@ -344,6 +368,7 @@ export default function AnimaBladeSlider({
 
   const stepTo = (delta: number) => {
     targetRef.current += delta;
+    requestFrame.current?.();
     setDisplayIndex(((Math.round(targetRef.current) % n) + n) % n);
   };
 
@@ -362,6 +387,7 @@ export default function AnimaBladeSlider({
       return;
     }
     targetRef.current = curRound + Math.round(d);
+    requestFrame.current?.();
     setDisplayIndex(logicalIdx);
   };
 
@@ -374,6 +400,7 @@ export default function AnimaBladeSlider({
       return;
     }
     targetRef.current = curRound + Math.round(d);
+    requestFrame.current?.();
     setDisplayIndex(logicalIdx);
   };
 
@@ -381,6 +408,7 @@ export default function AnimaBladeSlider({
     if (covers || !active || paused || n <= 1) return;
     const timer = window.setTimeout(() => {
       targetRef.current += 1;
+      requestFrame.current?.();
       setDisplayIndex(((Math.round(targetRef.current) % n) + n) % n);
     }, autoplayMs);
     return () => window.clearTimeout(timer);
@@ -391,6 +419,7 @@ export default function AnimaBladeSlider({
     let last = 0;
     let lastReveal = -1;
     let lastPosition = NaN;
+    let lastCenter = -1;
     const stage = stageRef.current;
     const card = cardRefs.current[0];
     if (!stage || !card) return;
@@ -403,6 +432,7 @@ export default function AnimaBladeSlider({
     const centerShift = covers ? 0 : -10;
     const measure = () => {
       lastPosition = NaN;
+      wake();
       if (mobile.matches) return;
 
       const stageW = stage.clientWidth;
@@ -421,14 +451,9 @@ export default function AnimaBladeSlider({
       stage.style.setProperty('--fade-left', fadeWidth(before - centerShift));
       stage.style.setProperty('--fade-right', fadeWidth(after + centerShift));
     };
-    measure();
-    mobile.addEventListener('change', measure);
-    const resize = new ResizeObserver(measure);
-    resize.observe(stage);
-    resize.observe(card);
-
     const tick = (now: number) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      raf = 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
 
       const stiffness = 56;
@@ -453,7 +478,6 @@ export default function AnimaBladeSlider({
           parkedRef.current = true;
           if (stageRef.current) {
             stageRef.current.style.opacity = '0';
-            stageRef.current.style.filter = 'none';
           }
           if (controlsRef.current) {
             controlsRef.current.style.opacity = '0';
@@ -465,11 +489,14 @@ export default function AnimaBladeSlider({
             if (el) el.style.pointerEvents = 'none';
           }
         }
-        raf = requestAnimationFrame(tick);
+        posRef.current = targetRef.current;
+        velRef.current = 0;
         return;
       }
-      if (!parkedRef.current && r === lastReveal && posRef.current === lastPosition) {
+      if (posRef.current !== targetRef.current || velRef.current !== 0) {
         raf = requestAnimationFrame(tick);
+      }
+      if (!parkedRef.current && r === lastReveal && posRef.current === lastPosition) {
         return;
       }
       parkedRef.current = false;
@@ -479,8 +506,6 @@ export default function AnimaBladeSlider({
       if (stageRef.current) {
         const stageOp = smooth01(clamp(r / 0.28, 0, 1));
         stageRef.current.style.opacity = stageOp.toFixed(3);
-        stageRef.current.style.filter =
-          r < 0.44 ? `blur(${((1 - r / 0.44) * 14).toFixed(1)}px)` : 'none';
       }
 
       if (controlsRef.current) {
@@ -508,9 +533,17 @@ export default function AnimaBladeSlider({
         const abs = Math.abs(d);
         const sign = d < 0 ? -1 : 1;
 
-        if (covers) {
+        if (covers && centerIndex !== lastCenter) {
           el.tabIndex = i === centerIndex ? 0 : -1;
           el.setAttribute('aria-current', String(i === centerIndex));
+        }
+
+        // Only the centre is visible during the initial defocus. Keep the
+        // masked stage and the six moving wings out of this filter pass.
+        if (i === centerIndex || i === lastCenter) {
+          el.style.filter = i === centerIndex && r < 0.44
+            ? `blur(${((1 - r / 0.44) * 14).toFixed(1)}px)`
+            : '';
         }
 
         if (single ? i !== centerIndex : abs > 4.35) {
@@ -528,7 +561,7 @@ export default function AnimaBladeSlider({
           el.style.transform = `translateZ(${-260 * (1 - rCenter)}px) rotateY(${angle}deg) scale(${0.86 + 0.14 * rCenter})`;
           el.style.opacity = String(smooth01(r / 0.36));
           el.style.pointerEvents = r > 0.72 ? 'auto' : 'none';
-          el.tabIndex = 0;
+          if (!covers) el.tabIndex = 0;
           const front = frontRefs.current[i];
           if (front) front.style.opacity = String(smooth01((rCenter - 0.28) / 0.62));
           continue;
@@ -586,16 +619,32 @@ export default function AnimaBladeSlider({
         }
       }
 
+      lastCenter = centerIndex;
       if (moveFocusRef.current && Math.round(pos) === targetRef.current) {
         moveFocusRef.current = false;
         cardRefs.current[centerIndex]?.focus({ preventScroll: true });
       }
-      raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    // At rest neither the active slider nor the hidden one needs a loop.
+    // Scroll, input and resize all share the same pending frame.
+    const wake = () => {
+      if (raf) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    requestFrame.current = wake;
+    if (revealRef) revealRef.requestFrame = wake;
+    measure();
+    mobile.addEventListener('change', measure);
+    const resize = new ResizeObserver(measure);
+    resize.observe(stage);
+    resize.observe(card);
+
     return () => {
       cancelAnimationFrame(raf);
+      requestFrame.current = null;
+      if (revealRef) delete revealRef.requestFrame;
       mobile.removeEventListener('change', measure);
       resize.disconnect();
     };
@@ -612,7 +661,7 @@ export default function AnimaBladeSlider({
       if (!cover) return;
       cover.setPointerCapture(e.pointerId);
     }
-    if (e.pointerType !== 'mouse') setPaused(true);
+    if (!covers && e.pointerType !== 'mouse') setPaused(true);
     const card = cardRefs.current[0];
     dragStartRef.current = {
       id: e.pointerId,
@@ -634,14 +683,16 @@ export default function AnimaBladeSlider({
     targetRef.current = start.target - clamp(delta / start.span, -1, 1);
     posRef.current = targetRef.current;
     velRef.current = 0;
+    requestFrame.current?.();
   };
 
   const finishDrag = (e: React.PointerEvent, cancelled = false) => {
     const start = dragStartRef.current;
     if (!start || start.id !== e.pointerId) return;
     dragStartRef.current = null;
-    if (e.pointerType !== 'mouse') setPaused(false);
+    if (!covers && e.pointerType !== 'mouse') setPaused(false);
     targetRef.current = start.target;
+    requestFrame.current?.();
     if (cancelled) return;
     const delta = e.clientX - start.x;
     const cross = e.clientY - start.y;
@@ -654,6 +705,7 @@ export default function AnimaBladeSlider({
   return (
     <div
       className={`sg-refslider-root${covers ? ' sg-cover-slider' : ''}${branding ? ' sg-brand-slider' : ''}`}
+      style={coverPlate ? { '--cover-plate': `url(${coverPlate})` } as React.CSSProperties : undefined}
       onKeyDown={(event) => {
         if (!active || !covers) return;
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -662,11 +714,11 @@ export default function AnimaBladeSlider({
         stepTo(event.key === 'ArrowLeft' ? -1 : 1);
       }}
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') setPaused(true);
+        if (!covers && event.pointerType === 'mouse') setPaused(true);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse') {
-          setPaused(false);
+          if (!covers) setPaused(false);
           dragStartRef.current = null;
         }
       }}
@@ -675,11 +727,7 @@ export default function AnimaBladeSlider({
       onPointerUp={(event) => finishDrag(event)}
       onPointerCancel={(event) => finishDrag(event, true)}
     >
-      <div
-        ref={stageRef}
-        className="sg-refslider-stage"
-        style={coverPlate ? { '--cover-plate': `url(${coverPlate})` } as React.CSSProperties : undefined}
-      >
+      <div ref={stageRef} className="sg-refslider-stage">
         {ringItems.map((item, i) => (
           <div
             key={`${item.id}-slot-${i}`}
@@ -734,22 +782,8 @@ export default function AnimaBladeSlider({
                 <BrandCover item={item} />
               </div>
             ) : item.kind === 'presentation' ? (
-              <div ref={(el) => { frontRefs.current[i] = el; }} className="sg-cover-face">
-                <CoverPlate src={slideSrc(item, 0)} />
-                <Image
-                  src={slideSrc(item, 0)}
-                  alt={item.slides[0]}
-                  width={1920}
-                  height={1080}
-                  className="sg-cover-image"
-                  unoptimized
-                  draggable={false}
-                />
-                <div className="sg-cover-caption">
-                  <span>{item.title}</span>
-                  <span>{slideCount(item.slides.length)}</span>
-                  <span>Смотреть <ArrowUpRight weight="bold" aria-hidden="true" /></span>
-                </div>
+              <div ref={(el) => { frontRefs.current[i] = el; }} className="sg-cover-face" data-presentation={item.id}>
+                <PresentationCover item={item} />
               </div>
             ) : (
               <div
@@ -884,16 +918,18 @@ export default function AnimaBladeSlider({
           } as React.CSSProperties
         }
         onPointerMove={(e) => {
+          const glare = glareRef.current;
+          if (!glare) return;
           const rect = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty('--cgx', `${(e.clientX - rect.left).toFixed(1)}px`);
-          e.currentTarget.style.setProperty('--cgy', `${(e.clientY - rect.top).toFixed(1)}px`);
-          e.currentTarget.style.setProperty('--cg-op', '1');
+          glare.style.setProperty('--cgx', `${(e.clientX - rect.left).toFixed(1)}px`);
+          glare.style.setProperty('--cgy', `${(e.clientY - rect.top).toFixed(1)}px`);
+          glare.style.opacity = '1';
         }}
-        onPointerLeave={(e) => {
-          e.currentTarget.style.setProperty('--cg-op', '0');
+        onPointerLeave={() => {
+          if (glareRef.current) glareRef.current.style.opacity = '';
         }}
       >
-        <span className="sg-anima-controls-glare" aria-hidden="true" />
+        <span ref={glareRef} className="sg-anima-controls-glare" aria-hidden="true" />
 
         <button
           type="button"
@@ -950,3 +986,5 @@ export default function AnimaBladeSlider({
     </div>
   );
 }
+
+export default memo(AnimaBladeSlider);

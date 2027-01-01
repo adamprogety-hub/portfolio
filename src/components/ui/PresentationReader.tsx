@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowLeft } from '@phosphor-icons/react';
 import gsap from 'gsap';
@@ -16,6 +16,22 @@ export interface OpenPresentation {
 function twoDigits(n: number) {
   return String(n).padStart(2, '0');
 }
+
+// Changing the page counter while scrolling should not revisit every image.
+const Pages = memo(function Pages({ deck }: { deck: Presentation }) {
+  return deck.slides.map((label, index) => (
+    <Image
+      key={index}
+      src={slideSrc(deck, index)}
+      alt={`${index + 1} из ${deck.slides.length}. ${label}`}
+      width={1920}
+      height={1080}
+      loading={index < 2 ? 'eager' : 'lazy'}
+      unoptimized
+      draggable={false}
+    />
+  ));
+});
 
 export default function PresentationReader({
   deck, card, onClose,
@@ -35,6 +51,9 @@ export default function PresentationReader({
     scroller.focus({ preventScroll: true });
 
     const updatePage = () => {
+      // The first slide starts below the bar. Only blur content that has
+      // actually scrolled behind it.
+      dialog.toggleAttribute('data-scrolled', scroller.scrollTop > 0);
       const travel = scroller.scrollHeight - scroller.clientHeight;
       const progress = travel > 0 ? Math.max(0, Math.min(1, scroller.scrollTop / travel)) : 0;
       setPage(1 + Math.round(progress * (count - 1)));
@@ -143,18 +162,7 @@ export default function PresentationReader({
         </div>
       </div>
       <div className="sg-reader-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Слайды">
-        {deck.slides.map((label, index) => (
-          <Image
-            key={index}
-            src={slideSrc(deck, index)}
-            alt={`${index + 1} из ${count}. ${label}`}
-            width={1920}
-            height={1080}
-            loading={index < 2 ? 'eager' : 'lazy'}
-            unoptimized
-            draggable={false}
-          />
-        ))}
+        <Pages deck={deck} />
       </div>
     </dialog>
   );

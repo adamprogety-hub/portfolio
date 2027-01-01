@@ -21,7 +21,7 @@ const actions = {
   wall: ['Приблизить январь', 'Весь календарь'],
 };
 
-function ProductGallery({ item }: { item: Product }) {
+function ProductGallery({ item, signal }: { item: Product; signal: AbortSignal | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ProductScene | null>(null);
   const [status, setStatus] = useState<'pending' | 'ready' | 'unavailable'>('pending');
@@ -35,8 +35,9 @@ function ProductGallery({ item }: { item: Product }) {
   const count = item.shots.length + 1;
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    // The poster animates in first. Only create a GL context once the
+    // entrance has finished, and cancel pending work as soon as Back is hit.
+    if (!signal || signal.aborted) return;
     const element = canvas.current!;
     const fallback = () => {
       if (!signal.aborted) setStatus('unavailable');
@@ -55,12 +56,11 @@ function ProductGallery({ item }: { item: Product }) {
     }).catch(fallback);
 
     return () => {
-      controller.abort();
       element.removeEventListener('webglcontextlost', fallback);
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [item.id]);
+  }, [item.id, signal]);
 
   const step = (direction: number) => setIndex(i => (i + direction + count) % count);
 
@@ -71,6 +71,7 @@ function ProductGallery({ item }: { item: Product }) {
       event.preventDefault();
       step(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
+      <link rel="preload" href={dir + '/model.glb'} as="fetch" crossOrigin="anonymous" />
       <div className="sg-product-stage">
         <div className="sg-product-studio" inert={!!shot} aria-hidden={!!shot} data-status={status}>
           <div className="sg-product-object">
@@ -84,8 +85,8 @@ function ProductGallery({ item }: { item: Product }) {
               }} />
             <span className="sg-product-blur" aria-hidden="true" />
           </div>
-          {status === 'ready' ? (
-            <div className="sg-product-toolbar">
+          <div className="sg-product-tools">
+            <div className="sg-product-toolbar" inert={status !== 'ready'}>
               <span className="sg-product-label"><HandSwipeLeft size={18} />Потяните, чтобы повернуть</span>
               {item.id === 'wall' && (
                 <label className="sg-product-day">
@@ -112,11 +113,12 @@ function ProductGallery({ item }: { item: Product }) {
                 </button>
               </div>
             </div>
-          ) : (
-            <p className="sg-product-notice" role="status">
-              {status === 'pending' ? 'Загрузка 3D…' : '3D недоступно. Выберите другой ракурс.'}
-            </p>
-          )}
+            {status !== 'ready' && (
+              <p className="sg-product-notice" role="status">
+                {status === 'pending' ? 'Загрузка 3D…' : '3D недоступно. Выберите другой ракурс.'}
+              </p>
+            )}
+          </div>
         </div>
         {shot && (
           <div className="sg-product-photo" key={shot[0]}
@@ -159,6 +161,7 @@ function ProductGallery({ item }: { item: Product }) {
 export default function BrandViewer({ item, card, onClose }: OpenBrandItem & { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const leaveRef = useRef(onClose);
+  const [sceneSignal, setSceneSignal] = useState<AbortSignal | null>(null);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current!;
@@ -169,6 +172,7 @@ export default function BrandViewer({ item, card, onClose }: OpenBrandItem & { o
     if (video) void video.play().catch(() => {});
     const stage = dialog.querySelector<HTMLElement>('.sg-product-stage, .sg-brand-film')!;
     const bounds = stage.getBoundingClientRect();
+    const controller = new AbortController();
     let closing = false;
     const context = gsap.context(() => {
       const timeline = partCover(card, source);
@@ -180,17 +184,22 @@ export default function BrandViewer({ item, card, onClose }: OpenBrandItem & { o
           duration: 0.58, ease: 'power3.inOut',
         }, 0)
         .from(stage, { opacity: 0, duration: 0.26 }, 0.06);
-      if (!video) timeline.from('.sg-product-footer', { y: 22, opacity: 0, duration: 0.3 }, 0.25);
+      if (!video) {
+        timeline.from('.sg-product-footer', { y: 22, opacity: 0, duration: 0.3 }, 0.25);
+        timeline.eventCallback('onComplete', () => setSceneSignal(controller.signal));
+      }
       if (reduce) timeline.progress(1);
       leaveRef.current = () => {
         if (closing) return;
         closing = true;
+        controller.abort();
         video?.pause();
         if (reduce || !timeline.time()) return onClose();
         timeline.eventCallback('onReverseComplete', onClose).timeScale(1.35).reverse();
       };
     }, dialog);
     return () => {
+      controller.abort();
       video?.pause();
       context.revert();
       restore();
@@ -214,7 +223,7 @@ export default function BrandViewer({ item, card, onClose }: OpenBrandItem & { o
           <video src={`${COLLECTION}/gifts.mp4`} poster={`${COLLECTION}/gifts.jpg`}
             controls playsInline aria-label="Вручение подарков сотрудникам МЗТА" />
         </div>
-      ) : <ProductGallery item={item} />}
+      ) : <ProductGallery item={item} signal={sceneSignal} />}
     </dialog>
   );
 }

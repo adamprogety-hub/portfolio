@@ -16,11 +16,12 @@ export interface ProductScene {
   dispose: () => void;
 }
 
-function disposeModel(scene: T.Object3D) {
+function resources(scene: T.Object3D) {
+  const geometries = new Set<T.BufferGeometry>();
   const materials = new Set<T.Material>();
   scene.traverse(object => {
     if (!(object instanceof T.Mesh)) return;
-    object.geometry.dispose();
+    geometries.add(object.geometry);
     for (const material of [object.material].flat()) materials.add(material);
   });
   const textures = new Set<T.Texture>();
@@ -28,8 +29,14 @@ function disposeModel(scene: T.Object3D) {
     for (const value of Object.values(material)) {
       if (value instanceof T.Texture) textures.add(value);
     }
-    material.dispose();
   }
+  return { geometries, materials, textures };
+}
+
+function disposeModel(scene: T.Object3D) {
+  const { geometries, materials, textures } = resources(scene);
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
   for (const texture of textures) {
     texture.dispose();
     if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close();
@@ -87,7 +94,7 @@ export async function createProductScene(
   const response = await fetch(dir + '/model.glb', { signal });
   if (!response.ok) throw new Error(`Model ${id}: ${response.status}`);
   const model = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
-  const spread = id === 'diary' ? await bindDiary(model.scene, dir) : null;
+  const spread = id === 'diary' && !signal.aborted ? await bindDiary(model.scene, dir) : null;
   if (signal.aborted) {
     disposeModel(model.scene);
     return null;
@@ -109,12 +116,25 @@ export async function createProductScene(
   };
 
   let roomMap: T.WebGLRenderTarget | undefined;
+  const releaseRenderer = () => {
+    orbit.dispose();
+    disposeModel(scene);
+    if (roomMap) roomMap.dispose();
+    else scene.environment?.dispose();
+    renderer.dispose();
+    if (!canvas.isConnected) renderer.forceContextLoss();
+  };
   if (id === 'cofer') {
     // Keep the backdrop transparent. The studio lights are reflected
     // in the metal and the clear lid, independent of the page background.
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.99;
     const studio = await new HDRLoader().loadAsync(dir + '/studio.hdr').catch(() => null);
+    if (signal.aborted) {
+      studio?.dispose();
+      releaseRenderer();
+      return null;
+    }
     if (studio) {
       studio.mapping = T.EquirectangularReflectionMapping;
       scene.environment = studio;
@@ -149,6 +169,22 @@ export async function createProductScene(
       part.material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     }
   });
+
+  // Upload large material maps in separate frames. Otherwise the first
+  // render synchronously uploads all maps and links every program at once.
+  try {
+    for (const texture of resources(scene).textures) {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      signal.throwIfAborted();
+      renderer.initTexture(texture);
+    }
+    await renderer.compileAsync(scene, camera);
+    signal.throwIfAborted();
+  } catch (error) {
+    releaseRenderer();
+    if (signal.aborted) return null;
+    throw error;
+  }
   const lid = model.scene.getObjectByName('Lid');
   const mixer = new T.AnimationMixer(model.scene);
   const release = T.AnimationClip.findByName(model.animations, 'Release');
@@ -163,7 +199,7 @@ export async function createProductScene(
   // The lens and the moving part often change on the same frame.
   let repaint = 0;
   const render = () => {
-    if (repaint) return;
+    if (repaint || signal.aborted) return;
     repaint = requestAnimationFrame(() => {
       repaint = 0;
       renderer.render(scene, camera);
@@ -217,11 +253,16 @@ export async function createProductScene(
     const { target, distance, phi, theta } = viewpoint(id, opened, camera.aspect);
     fly(new T.Spherical(distance, phi, theta), target, seconds, followBook);
   };
+  let width = 0, height = 0, pixelRatio = 0;
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5, 2560 / Math.max(w, h)));
-    renderer.setSize(w, h, false);
+    const dpr = Math.min(window.devicePixelRatio, 2.5, 2560 / Math.max(w, h));
+    if (w === width && h === height && dpr === pixelRatio) return;
+    width = w;
+    height = h;
+    pixelRatio = dpr;
+    renderer.setDrawingBufferSize(w, h, dpr);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     frame(0);
@@ -230,6 +271,19 @@ export async function createProductScene(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
+  // Present the actual model before the gallery removes its poster.
+  cancelAnimationFrame(repaint);
+  repaint = 0;
+  renderer.render(scene, camera);
+
+  const stop = () => {
+    observer.disconnect();
+    cancelAnimationFrame(repaint);
+    cancelMove();
+    mechanism?.kill();
+    orbit.enabled = false;
+  };
+  signal.addEventListener('abort', stop, { once: true });
 
   const toggle = (open: boolean) => {
     opened = open;
@@ -304,22 +358,15 @@ export async function createProductScene(
       fly(view, orbit.target.clone(), 0.16);
     },
     dispose: () => {
-      observer.disconnect();
-      cancelAnimationFrame(repaint);
-      cancelMove();
-      mechanism?.kill();
+      signal.removeEventListener('abort', stop);
+      stop();
       canvas.removeEventListener('pointerdown', begin);
       canvas.removeEventListener('pointerup', pickDate);
       orbit.removeEventListener('change', render);
       orbit.removeEventListener('start', cancelMove);
-      orbit.dispose();
       mixer.stopAllAction();
       mixer.uncacheRoot(model.scene);
-      disposeModel(scene);
-      if (roomMap) roomMap.dispose();
-      else scene.environment?.dispose();
-      renderer.dispose();
-      if (!canvas.isConnected) renderer.forceContextLoss();
+      releaseRenderer();
     },
   };
 }

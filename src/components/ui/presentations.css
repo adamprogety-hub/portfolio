@@ -15,7 +15,6 @@
 .sg-cover-slider .sg-refcard {
   width: var(--cover-width);
   height: 100%;
-  translate: var(--wing-x, 0px);
   border-radius: clamp(8px, 1vw, 16px);
   -webkit-tap-highlight-color: transparent;
 }
@@ -52,6 +51,7 @@
   width: 126%;
   height: 136%;
   --paper-y: calc(18% / 1.36 + var(--cover-inset));
+  --paper-right: calc(26% / 1.26 + var(--cover-inset));
   border-radius: inherit;
   background: white;
   -webkit-mask: var(--cover-plate, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
@@ -63,7 +63,7 @@
 .sg-cover-plate::before {
   content: '';
   position: absolute;
-  inset: var(--paper-y) calc(26% / 1.26 + var(--cover-inset)) var(--paper-y) var(--cover-inset);
+  inset: var(--paper-y) var(--paper-right) var(--paper-y) var(--cover-inset);
   border-radius: inherit;
   box-shadow: 0 3px 14px rgb(0 0 0 / 15%), 0 0 0 1px rgb(0 0 0 / 6%);
 }
@@ -83,6 +83,21 @@
   --blend: linear-gradient(90deg, black 24%, rgb(0 0 0 / 89%) 36%, rgb(0 0 0 / 20%) 59%, transparent 73%);
   -webkit-mask-image: var(--blend);
   mask-image: var(--blend);
+}
+
+/* Keep the shadow on the right when the white margin is left uncovered. */
+[data-presentation="superscada"] .sg-cover-plate::before {
+  -webkit-mask-image: linear-gradient(90deg, transparent 24%, black 73%);
+  mask-image: linear-gradient(90deg, transparent 24%, black 73%);
+}
+
+/* The MZTA ribbon reaches the top of the slide. Extend the first row
+   at the exact slide width so its edges stay aligned and sharp. */
+[data-presentation="superscada"] .sg-cover-plate::after {
+  inset-inline: var(--cover-inset) var(--paper-right);
+  width: auto;
+  border-image: var(--cover-source) 1 0 fill / var(--paper-y) 0;
+  filter: none;
 }
 
 .sg-cover-slider .sg-refcard:not([aria-current="true"]) .sg-cover-face {
@@ -200,8 +215,8 @@ dialog.sg-reader {
 
 /* The slides travel behind the toolbar. Two feathered layers bring them
    gradually out of focus without blurring the toolbar or the resting cover. */
-.sg-reader-bar::before,
-.sg-reader-bar::after {
+.sg-reader[data-scrolled] .sg-reader-bar::before,
+.sg-reader[data-scrolled] .sg-reader-bar::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -214,7 +229,7 @@ dialog.sg-reader {
   mask-image: linear-gradient(#000 48%, transparent);
 }
 
-.sg-reader-bar::after {
+.sg-reader[data-scrolled] .sg-reader-bar::after {
   -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   -webkit-mask-image: linear-gradient(#000 20%, transparent 85%);
@@ -361,9 +376,35 @@ dialog.sg-reader {
   }
 }
 
+/* Keep the ten indicators and their touch targets clear of the arrows. */
+@media (max-width: 430px) {
+  .sg-cover-slider .sg-anima-dots:has(> :nth-child(10)) {
+    --dot-gap: clamp(7px, 10vw - 30px, 12px);
+    gap: var(--dot-gap);
+    padding-inline: calc(var(--dot-gap) / 2);
+
+    .sg-anima-dot-btn.is-active {
+      width: 26px;
+    }
+
+    .sg-anima-dot-btn::after {
+      inset-inline: calc(var(--dot-gap) / -2);
+    }
+  }
+}
+
 @media (max-width: 359px) {
   .sg-cover-caption {
     font-size: 12px;
     gap: 6px;
+  }
+
+  .sg-reader-bar .sg-island-shell:has(.sg-anima-counter) {
+    gap: 6px;
+
+    button,
+    .sg-anima-counter {
+      padding-inline: 6px;
+    }
   }
 }

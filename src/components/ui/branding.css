@@ -148,8 +148,15 @@
   filter: drop-shadow(0 10px 24px #0006);
 }
 .sg-product-studio[data-status="ready"] canvas { opacity: 1; }
-.sg-product-studio[data-status="ready"] img { visibility: hidden; }
+.sg-product-studio[data-status="ready"] img { opacity: 0; }
 
+/* Keep the canvas size identical before and after the first 3D frame. */
+.sg-product-tools {
+  display: grid;
+  align-items: center;
+}
+.sg-product-tools > * { grid-area: 1 / 1; }
+.sg-product-toolbar[inert] { visibility: hidden; }
 .sg-product-toolbar {
   position: relative;
   display: grid;
@@ -214,7 +221,7 @@
   text-align: center;
   color: #fffc;
   font-size: 14px;
-  padding-block: 14px 28px;
+  padding-inline: 8px;
 }
 .sg-product-footer {
   display: flex;
@@ -264,7 +271,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .sg-product-photo { animation: sg-photo-in 0.28s ease-out; }
   .sg-product-toolbar button, .sg-product-strip button { transition: filter .2s, transform .2s, opacity .2s; }
-  .sg-product-object canvas { transition: opacity 0.2s ease; }
+  .sg-product-object :is(canvas, img) { transition: opacity 0.2s ease; }
   @keyframes sg-photo-in { from { opacity: 0; transform: scale(0.98); } }
 }
 

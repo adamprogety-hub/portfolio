@@ -22,6 +22,14 @@
   --sg-text-light-muted: #666666;
 }
 
+/* Keep the viewport width when a form or reader locks scrolling. Native
+   overlay scrollbars on macOS do not reserve a custom 8px track. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
 .sg-body {
   background: #0B0B0C !important;
   color: var(--sg-text-dark) !important;
@@ -614,7 +622,7 @@
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.sg-dock--peel:hover {
+.sg-dock--peel[data-pointing] {
   transform: rotateZ(-2.1deg) rotateX(4deg);
 }
 
@@ -626,8 +634,6 @@
 
 .sg-dock--morphable {
   position: relative;
-  --inquiry-shift: 0px;
-  --inquiry-tint: 0;
   outline: none;
 }
 
@@ -635,6 +641,16 @@
   position: relative;
   display: flex;
   gap: inherit;
+}
+
+.sg-inquiry-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .sg-inquiry-shade {
@@ -645,34 +661,67 @@
   touch-action: none;
 }
 
-.sg-inquiry-shade[data-active="true"] {
+.sg-inquiry-shade[data-active] {
   pointer-events: auto;
 }
 
 /* Keep the viewport as the scroll container for the sticky chapter behind
    the expanded dock, even while the document itself cannot be scrolled. */
-html:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
+html:has(.sg-inquiry-shade[data-active], .sg-reader[open]) {
   overflow: hidden;
 }
 
-body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
+body:has(.sg-inquiry-shade[data-active], .sg-reader[open]) {
   overflow: clip;
 }
 
-.sg-dock-morph-shell::after {
-  content: '';
-  position: absolute;
-  inset: 1.5px;
-  border-radius: inherit;
-  opacity: var(--inquiry-tint);
-  background: linear-gradient(155deg, rgba(33, 33, 39, 0.74), rgba(11, 11, 15, 0.84));
+.sg-inquiry-action, .sg-inquiry-tint {
+  display: none;
 }
 
-.sg-inquiry {
+/* Keep the lower corners fixed while the full-size upper rim slides up.
+   The glass and the inputs travel the same distance at native scale. */
+.sg-dock--peel[data-inquiry] .sg-dock-morph-shell {
+  top: auto;
+  bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: none;
+  box-shadow: none;
+}
+
+.sg-dock--peel[data-inquiry] .sg-inquiry-tint {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(155deg, rgb(45 45 51 / 94%), rgb(14 14 18 / 96%));
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.sg-dock--peel[data-inquiry] .sg-dock-morph-shell::before,
+.sg-dock--peel[data-inquiry] .sg-dock-glass-glare {
+  display: none;
+}
+
+.sg-dock--peel[data-inquiry] .sg-inquiry {
+  visibility: visible;
+}
+
+/* The glass and the fields slide up together above a fixed clipping edge. */
+.sg-inquiry-window {
   position: absolute;
   bottom: 100%;
   inset-inline: 0;
   z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.sg-inquiry {
+  position: relative;
   display: grid;
   gap: 9px;
   padding: 21px 10px 0;
@@ -800,7 +849,7 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
 
 .sg-inquiry-back {
   z-index: 3;
-  right: var(--inquiry-shift);
+  right: 32%;
   border-radius: 16px;
   color: white;
   background: linear-gradient(160deg, #ffffff35, #ffffff10);
@@ -822,22 +871,8 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
   outline-offset: 2px;
 }
 
-/* Preserve the measured row width as the primary action takes over part of
-   the space released by the four links. */
-.sg-dock--peel .sg-btn-orange {
-  margin-left: calc(-1 * var(--inquiry-shift));
-}
-
 .sg-inquiry-open {
-  padding-left: var(--inquiry-shift);
-}
-
-.sg-dock--peel .sg-btn-orange:disabled {
-  cursor: not-allowed;
-  transform: none !important;
-  filter: saturate(0.65);
-  color: rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 1px #ffffff88, inset 0 0 0 1px #ffffff40;
+  transform-origin: right center;
 }
 
 @media (max-width: 640px) {
@@ -934,13 +969,13 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
     rgba(255, 255, 255, 0.08) 40%,
     transparent 72%
   );
-  opacity: var(--g-op, 0);
+  opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
 }
 
 .sg-dock-morph-shell {
-  will-change: width, height, border-radius, transform, opacity;
+  will-change: transform;
   transition: background 0.3s ease !important;
 }
 
@@ -984,7 +1019,7 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
   transition: background-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-.sg-peel-slot:hover {
+.sg-dock--peel:not([data-inquiry]) .sg-peel-slot:hover {
   z-index: 10;
   background: rgba(8, 10, 16, 0.14);
   box-shadow:
@@ -995,7 +1030,7 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
 .sg-peel-item {
   position: relative;
   transform-origin: center bottom;
-  will-change: transform, box-shadow;
+  will-change: transform;
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1065,17 +1100,20 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
 
 /* Tinted iOS 27 Liquid Glass Primary CTA Pill (concentric 16px radius) */
 .sg-dock--peel .sg-btn-orange {
+  /* Do not start a second shadow animation when the fold finishes. */
+  transition-property: transform !important;
   height: 52px;
   padding: 0 22px 0 24px;
   white-space: nowrap;
   border-radius: 16px;
   border: none;
-  background: linear-gradient(
+  --action-fill: linear-gradient(
     162deg,
     rgba(255, 128, 74, 0.88) 0%,
     rgba(255, 67, 10, 0.74) 50%,
     rgba(235, 52, 6, 0.84) 100%
   );
+  background: var(--action-fill);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
   box-shadow:
     0 8px 20px rgba(255, 67, 10, 0.30),
@@ -1126,11 +1164,46 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
 }
 
 .sg-dock--straight .sg-peel-slot:hover > .sg-dock-tile {
-  transform: translate3d(0px, -4px, 14px) rotateX(-4deg) scale(1.03);
+  transform: translateY(-4px) scale(1.04);
 }
 
 .sg-dock--straight .sg-peel-slot:hover > .sg-btn-orange {
-  transform: translate3d(0px, -4px, 15px) rotateX(-4deg) scale(1.02);
+  transform: translateY(-4px) scale(1.035);
+}
+
+/* The contact buttons tilt in 3D only in the compact dock. Flatten their
+   stacking contexts while the form slides along a single plane. */
+.sg-dock--peel[data-inquiry],
+.sg-dock--peel[data-inquiry] .sg-peel-slot {
+  transform-style: flat;
+  transition: none !important;
+}
+
+.sg-dock--peel[data-inquiry] .sg-peel-slot > .sg-btn-orange {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+  transition: transform 110ms ease-out !important;
+}
+
+.sg-dock--peel .sg-inquiry-send {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.sg-dock--peel[data-inquiry] .sg-btn-orange::before {
+  display: none;
+}
+
+.sg-dock--peel[data-inquiry] .sg-inquiry-action {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: right center;
+  background: var(--action-fill);
+  box-shadow: inset 0 1px 1px #ffffff88, inset 0 0 0 1px #ffffff40;
 }
 
 /* Fixed right-side Hero preset arrows (never shift when title length changes) */
@@ -1657,7 +1730,18 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  background: radial-gradient(ellipse min(72vw, 430px) min(27svh, 230px) at 50% 47%, #0a0a0ce0 26%, transparent);
+}
+
+.sg-contact-frame::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 47%;
+  left: 50%;
+  width: min(144vw, 860px);
+  height: min(54svh, 460px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse closest-side, #0a0a0ce0 26%, transparent);
 }
 
 .sg-contact-frame .sg-h1,
@@ -2403,7 +2487,7 @@ body:has(.sg-inquiry-shade[data-active="true"], .sg-reader[open]) {
     rgba(255, 255, 255, 0.06) 42%,
     transparent 72%
   );
-  opacity: var(--cg-op, 0);
+  opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }

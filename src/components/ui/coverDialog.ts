@@ -29,7 +29,12 @@ export function partCover(card: HTMLElement, source: DOMRect) {
   const slider = card.closest<HTMLElement>('.sg-cover-slider')!;
   const plate = card.querySelector<HTMLElement>('.sg-cover-plate')!;
   const wings = Array.from(slider.querySelectorAll<HTMLElement>('.sg-refcard'))
-    .filter((el) => el !== card && el.style.visibility === 'visible');
+    .filter((el) => el !== card && el.style.visibility === 'visible')
+    .map(wing => {
+      const rect = wing.getBoundingClientRect();
+      const distance = rect.left + rect.width / 2 - (source.left + source.width / 2);
+      return { wing, distance };
+    });
   const controls = slider.querySelectorAll('.sg-anima-controls, [aria-current="true"] .sg-cover-caption');
   const header = document.querySelector('.sg-island-header');
   const chrome = gsap.timeline();
@@ -38,12 +43,12 @@ export function partCover(card: HTMLElement, source: DOMRect) {
     .to(header, { opacity: 0, y: -16, duration: 0.24 }, 0)
     .from('.sg-reader-shade', { opacity: 0, duration: 0.34 }, 0.19)
     .from('.sg-reader-bar', { opacity: 0, y: -14, duration: 0.32, ease: 'power3.out' }, 0.23);
-  for (const wing of wings) {
-    const rect = wing.getBoundingClientRect();
-    const distance = rect.left + rect.width / 2 - (source.left + source.width / 2);
+  for (const { wing, distance } of wings) {
     const outer = Math.abs(distance) > source.width * 0.7;
-    chrome.to(wing, {
-      '--wing-x': `${distance * (outer ? 0.54 : 0.85)}px`,
+    // Independent translate preserves the card's 3D transform, without
+    // propagating a new custom property through every child on each frame.
+    chrome.fromTo(wing, { translate: '0px' }, {
+      translate: `${distance * (outer ? 0.54 : 0.85)}px`,
       duration: outer ? 0.54 : 0.46, ease: 'power2.inOut',
     }, outer ? 0.045 : 0);
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   ArrowLeft, At, ChatCircle, EnvelopeSimple, PaperPlaneTilt, Phone,
   TelegramLogo, User, PencilSimple,
@@ -18,16 +18,29 @@ const contacts = [
 ];
 
 interface ContactPeelDockProps {
-  writing: boolean;
+  shadeRef: RefObject<HTMLDivElement | null>;
   onWritingChange: (open: boolean) => void;
 }
 
 const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
-  function ContactPeelDock({ writing, onWritingChange }, ref) {
+  function ContactPeelDock({ shadeRef, onWritingChange }, ref) {
     const formRef = useRef<HTMLFormElement>(null);
+    const glareRef = useRef<HTMLSpanElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const backRef = useRef<HTMLButtonElement>(null);
     const [showTooltips, setShowTooltips] = useState(false);
+    // Keep focus and input state local. Opening the form should not render
+    // the hero, chapter tree or 3D components again.
+    const [writing, setWriting] = useState(false);
+    const clearHover = useCallback(() => {
+      formRef.current?.removeAttribute('data-pointing');
+      if (glareRef.current) glareRef.current.style.opacity = '';
+    }, []);
+    const toggle = useCallback((open: boolean) => {
+      onWritingChange(open);
+      if (open) clearHover();
+      setWriting(open);
+    }, [onWritingChange, clearHover]);
 
     useEffect(() => {
       const desktop = window.matchMedia('(width > 900px) and (hover: hover) and (pointer: fine)');
@@ -41,11 +54,13 @@ const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
       if (!writing) return;
       const trigger = triggerRef.current;
       const form = formRef.current;
+      const shade = shadeRef.current;
+      const close = () => toggle(false);
       // Focus the form itself on touch so the keyboard waits for a field tap.
       form?.focus({ preventScroll: true });
 
       const onKey = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') onWritingChange(false);
+        if (event.key === 'Escape') close();
         if (event.key !== 'Tab' || !form) return;
         const first = form.querySelector('input');
         const last = backRef.current;
@@ -58,11 +73,13 @@ const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
         }
       };
       window.addEventListener('keydown', onKey);
+      shade?.addEventListener('click', close);
       return () => {
         window.removeEventListener('keydown', onKey);
+        shade?.removeEventListener('click', close);
         trigger?.focus({ preventScroll: true });
       };
-    }, [writing, onWritingChange]);
+    }, [writing, toggle, shadeRef]);
 
     return (
       <div className="sg-dock-perspective" ref={ref}>
@@ -77,34 +94,41 @@ const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
           data-lenis-prevent={writing ? '' : undefined}
           onSubmit={(event) => event.preventDefault()}
           onPointerMove={(e) => {
-            if (writing) return;
+            const glare = glareRef.current;
+            if (writing || !glare || e.currentTarget.hasAttribute('data-inquiry')) return;
             const rect = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty('--gx', `${e.clientX - rect.left}px`);
-            e.currentTarget.style.setProperty('--gy', `${e.clientY - rect.top}px`);
-            e.currentTarget.style.setProperty('--g-op', '1');
+            // Folding under a stationary cursor can synthesize :hover.
+            // Only pointer movement should start the extra footer tilt.
+            if (e.pointerType === 'mouse') e.currentTarget.toggleAttribute('data-pointing', true);
+            glare.style.setProperty('--gx', `${e.clientX - rect.left}px`);
+            glare.style.setProperty('--gy', `${e.clientY - rect.top}px`);
+            glare.style.opacity = '1';
           }}
-          onPointerLeave={(e) => e.currentTarget.style.setProperty('--g-op', '0')}
+          onPointerLeave={clearHover}
         >
           <div className="sg-dock-glass-shell sg-dock-morph-shell" aria-hidden="true">
-            <span className="sg-dock-glass-glare" />
+            <span className="sg-dock-glass-glare" ref={glareRef} />
+            <span className="sg-inquiry-tint" />
           </div>
 
           {/* Keep the fields mounted so folding the dock preserves the draft. */}
-          <div id="project-inquiry" className="sg-inquiry" inert={!writing}>
-            <h2>Обсудить проект</h2>
-            <label>
-              <User size={19} aria-hidden="true" />
-              <input aria-label="Ваше имя" autoComplete="name" placeholder="Ваше имя" />
-            </label>
-            <label>
-              <At size={19} aria-hidden="true" />
-              <input aria-label="Как с вами связаться" autoCapitalize="none" spellCheck={false}
-                placeholder="Telegram, почта или телефон" />
-            </label>
-            <label>
-              <PencilSimple size={19} aria-hidden="true" />
-              <textarea rows={3} aria-label="Описание проекта" placeholder="Что нужно сделать и в какие сроки?" />
-            </label>
+          <div className="sg-inquiry-window">
+            <div id="project-inquiry" className="sg-inquiry" inert={!writing}>
+              <h2>Обсудить проект</h2>
+              <label>
+                <User size={19} aria-hidden="true" />
+                <input aria-label="Ваше имя" autoComplete="name" placeholder="Ваше имя" />
+              </label>
+              <label>
+                <At size={19} aria-hidden="true" />
+                <input aria-label="Как с вами связаться" autoCapitalize="none" spellCheck={false}
+                  placeholder="Telegram, почта или телефон" />
+              </label>
+              <label>
+                <PencilSimple size={19} aria-hidden="true" />
+                <textarea rows={3} aria-label="Описание проекта" placeholder="Что нужно сделать и в какие сроки?" />
+              </label>
+            </div>
           </div>
 
           <div className="sg-dock-channels">
@@ -123,7 +147,7 @@ const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
               </div>
             ))}
             <button type="button" className="sg-inquiry-back" ref={backRef} inert={!writing}
-              onClick={() => onWritingChange(false)}>
+              onClick={() => toggle(false)}>
               <ArrowLeft size={18} weight="bold" aria-hidden="true" />
               Назад
             </button>
@@ -138,8 +162,9 @@ const ContactPeelDock = forwardRef<HTMLDivElement, ContactPeelDockProps>(
               aria-expanded={writing}
               aria-haspopup={writing ? undefined : 'dialog'}
               className="sg-btn-orange sg-peel-item"
-              onClick={() => onWritingChange(true)}
+              onClick={() => toggle(true)}
             >
+              <span className="sg-inquiry-action" aria-hidden="true" />
               <span className="sg-inquiry-open" aria-hidden={writing}>Обсудить проект →</span>
               <span className="sg-inquiry-send" aria-hidden={!writing}>
                 Отправить <PaperPlaneTilt size={17} weight="fill" aria-hidden="true" />

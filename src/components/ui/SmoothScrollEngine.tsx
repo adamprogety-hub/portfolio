@@ -116,10 +116,16 @@ export default function SmoothScrollEngine() {
         .to(blurLayer, { opacity: 0, duration: 0.26, ease: 'power2.out' }, 0.35);
     };
 
-    // Cancel any wheel momentum still carrying the site past the selected cover.
+    // Cancel wheel momentum and remove the idle scroll loop until the
+    // reader or inquiry panel has finished closing.
     const onReader = (event: Event) => {
-      if ((event as CustomEvent<boolean>).detail) lenis.stop();
-      else lenis.start();
+      if ((event as CustomEvent<boolean>).detail) {
+        gsap.ticker.remove(tick);
+        lenis.stop();
+      } else {
+        lenis.start();
+        gsap.ticker.add(tick);
+      }
     };
     window.addEventListener('portfolio:reader', onReader);
     window.addEventListener('portfolio:scrollTo', onScrollTo);
